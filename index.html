@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VBC Data Engine</title>
+<meta name="claude:search" content="An interactive prototype of an investment data engine for an Africa and Gulf credit and equity fund manager. Users rank 35 African and North African sovereigns, re-weight the scoring, review a sample deal pipeline, price loans and value equity stakes, check entry timing, monitor holdings for early warnings and plan exits. Navy and gold dashboard with tabs for each stage from origination to exit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071630);--ink:light-dark(#1C2433,#E8ECF3);--mut:light-dark(#566173,#A9B4C6);--navy:#0B1F3F;--gold:#C9A44C;--dg:light-dark(#7A5C14,#D9B964);--mist:light-dark(#F3F5F8,#0E2347);--cream:light-dark(#F7F2E6,#1A2A48);--line:light-dark(#DCE1E8,#24385E);--red:light-dark(#A3322E,#E5736E);--grn:light-dark(#2E7D4F,#6CC596)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}h2{font-size:clamp(22px,3vw,30px);color:light-dark(var(--navy),#fff)}h3{font-size:16px;color:light-dark(var(--navy),#fff)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.scroll{overflow-x:auto}
+button,select,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:8px 10px;white-space:nowrap}td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut)}.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--dg);margin:1px 2px}.tag.r{background:light-dark(#F8E3E2,#3A1E2A);color:var(--red)}.tag.g{background:light-dark(#E2F2E8,#173A2A);color:var(--grn)}
+.card{background:var(--mist);padding:18px;border-radius:6px}.grid{display:grid;gap:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{font-weight:700;letter-spacing:.12em;font-size:15px}.brand b{color:var(--gold);font-weight:600}.brand span{display:block;font-size:12px;letter-spacing:.02em;font-weight:500;color:#C9D2E0}
+.seg{display:flex;background:#071630;border-radius:99px;padding:3px}.seg button{border:0;background:none;color:#C9D2E0;padding:8px 14px;border-radius:99px;min-height:40px;font-size:13px;font-weight:600}.seg button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}nav a{flex:none;color:#C9D2E0;text-decoration:none;font-size:13px;font-weight:600;padding:12px 12px;border-bottom:3px solid transparent;white-space:nowrap}nav a[aria-current=page]{color:#fff;border-color:var(--gold)}nav a i{font-style:normal;color:var(--gold);margin-right:6px}
+</style>
+<header><div class="wrap">
+  <div class="top">
+    <div class="brand">VUNANI BERKSHIRE <b>| CAPITAL</b><span>Data Engine · prototype</span></div>
+    <div class="seg" role="group" aria-label="Strategy"><button data-s="all" aria-pressed="true">Both funds</button><button data-s="credit" aria-pressed="false">Private Credit</button><button data-s="equity" aria-pressed="false">Strategic Equity</button></div>
+  </div>
+  <nav id="nav" aria-label="Lifecycle">
+    <a href="#overview">Overview</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
+  </nav>
+</div></header>
+
+<style>
+section.v{display:none;padding:28px 0 48px}section.v.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}@media(max-width:700px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow a{display:block;text-decoration:none;color:inherit;background:var(--mist);padding:14px 12px;border-radius:6px;border-top:4px solid var(--gold);min-height:150px}.flow a:nth-child(odd){background:var(--cream)}.flow a b{display:block;color:light-dark(var(--navy),#fff);font-size:15px;margin:4px 0 6px}.flow a small{font-size:12.5px;color:var(--mut);display:block}.flow a em{font-style:normal;font-weight:800;color:var(--gold);font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--navy);color:#fff;padding:16px;border-radius:6px}.kpi b{display:block;font-size:28px;color:var(--gold);line-height:1.1}.kpi span{font-size:12.5px;color:#C9D2E0}
+</style>
+<main>
+<section class="v" id="v-overview"><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1 style="font-size:clamp(30px,4.6vw,48px);color:light-dark(var(--navy),#fff)">From country to exit, every decision ranked by data</h1>
+      <p style="font-size:17px;color:var(--mut);max-width:60ch">This prototype shows how VBC's data engine works across both funds: which countries and sectors to originate in, how each deal scores, what it should be priced at, when to enter, which holdings need attention, and when to sell.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="card" style="background:var(--navy);color:#fff">
+      <h3 style="color:#fff">Live signals this month</h3>
+      <div id="alerts" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <h3 style="margin:30px 0 12px">The six stages: click any stage</h3>
+  <div class="flow" id="flow"></div>
+  <p class="note" style="margin-top:14px">Country data is real (IMF World Economic Outlook, October 2026; World Bank and IMF external debt-service data via Debt Justice, January 2026). The deal pipeline, portfolio series and exit signals are anonymised samples that show how the engine's outputs work.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.sl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px}.sl input{width:100%;accent-color:var(--gold);height:28px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy)}:root:not([data-theme=light]) .bar i{background:light-dark(var(--navy),var(--gold))}
+tr.sel td{background:var(--cream)}tbody tr{cursor:pointer}
+.sc{font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<section class="v" id="v-originate"><div class="wrap">
+  <h2>1 · Originate: where should we be?</h2>
+  <p class="note" style="max-width:75ch">The Sovereign and Sector Monitor ranks 35 countries on growth, inflation, fiscal and external balances, debt service and 2026 terms of trade. Move the weights to see how the ranking changes; click a country for its sector lens.</p>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <div class="scroll"><table id="ctab" class="stack"><thead><tr><th>#</th><th>Country</th><th>Credit</th><th>Equity</th><th>FX pressure</th><th>Signals</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Credit score weights</h3><div id="wts" class="grid" style="gap:6px;margin-top:10px"></div><button id="wreset" style="margin-top:10px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 14px;border-radius:4px;min-height:40px">Reset weights</button></div>
+      <div class="card" id="cdetail"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="v" id="v-analyse"><div class="wrap">
+  <h2>2 · Analyse: how does each deal rank?</h2>
+  <p class="note" style="max-width:75ch">Every deal is scored against its country, sector, structure and currency exposure, and ranked before it reaches the investment committee. Click a deal to see what drives its score.</p>
+  <p class="tag" style="margin:8px 0">Sample pipeline: anonymised, figures illustrative</p>
+  <div class="two" style="margin-top:10px">
+    <div class="scroll"><table id="dtab" class="stack"><thead><tr><th>Rank</th><th>Deal</th><th>Fund</th><th>Country</th><th>Size US$m</th><th>Score</th><th>Engine view</th></tr></thead><tbody></tbody></table></div>
+    <div class="card" id="ddetail"></div>
+  </div>
+</div></section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.form label{font-size:12.5px;color:var(--mut);display:grid;gap:3px}.form input,.form select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.out div{background:var(--bg);padding:12px;border-radius:4px}.out b{display:block;font-size:22px;color:light-dark(var(--navy),var(--gold))}.out span{font-size:12px;color:var(--mut)}
+.verdict{margin-top:12px;padding:14px;border-radius:4px;background:var(--navy);color:#fff;font-weight:600}
+</style>
+<section class="v" id="v-price"><div class="wrap">
+  <h2>3 · Value and price: what is it worth to us?</h2>
+  <p class="note" style="max-width:75ch">Pick a deal. Credit is priced from the engine's default probability, recovery and currency drag; equity is valued from earnings growth, exit multiple and expected currency moves. Change any input.</p>
+  <label style="display:block;margin:14px 0 6px;font-size:13px;font-weight:600">Deal <select id="pdeal" style="font-size:16px;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);max-width:100%"></select></label>
+  <div class="two"><div class="card"><div class="form" id="pform"></div></div><div class="card"><div class="out" id="pout"></div><div class="verdict" id="pverd"></div></div></div>
+</div></section>
+
+<section class="v" id="v-enter"><div class="wrap">
+  <h2>4 · Enter: is now the right moment?</h2>
+  <p class="note" style="max-width:75ch">The FX and Commodity Radar checks each deal's country for currency pressure and its 2026 commodity exposure, and compares returns from entering now with staging entry or hedging after a likely devaluation.</p>
+  <div class="scroll" style="margin-top:14px"><table id="etab" class="stack"><thead><tr><th>Deal</th><th>Country</th><th>FX pressure</th><th>Exposure</th><th>Return if entered now</th><th>Staged or hedged (expected)</th><th>Engine advice</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Staged entry is probability-weighted: the chance of a one-off devaluation equals the pressure index, the step is up to 25%, and waiting costs 0.5 points if no devaluation comes. Advice changes only when staging adds more than 0.7 points. Hard-currency structures are largely unaffected.</p>
+</div></section>
+
+<style>.svgc svg{width:100%;height:auto;display:block}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}</style>
+<section class="v" id="v-monitor"><div class="wrap">
+  <h2>5 · Create value: which holdings need attention?</h2>
+  <p class="note" style="max-width:75ch">Borrower Early Warning and portfolio KPIs, updated monthly from collection accounts, offtaker payments and company reports. Flags appear months before a covenant test or a missed budget.</p>
+  <p class="tag" style="margin:8px 0">Sample portfolio: synthetic monthly data</p>
+  <div class="two" style="margin-top:10px">
+    <div class="scroll"><table id="mtab" class="stack"><thead><tr><th>Holding</th><th>Fund</th><th>Risk now</th><th>Trend</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+    <div class="card svgc"><h3 id="mtitle"></h3><div id="mchart"></div><div class="legend" id="mleg"></div><p class="note" id="mnote"></p></div>
+  </div>
+</div></section>
+
+<section class="v" id="v-exit"><div class="wrap">
+  <h2>6 · Exit: when should we sell?</h2>
+  <p class="note" style="max-width:75ch">The Exit Window Tracker combines buyer demand (Gulf and strategic buyers), interest rates and currency stability for each equity holding, and shows the return at each possible exit quarter against a fixed five-year sale.</p>
+  <p class="tag" style="margin:8px 0">Sample signals: illustrative</p>
+  <label style="display:block;margin:10px 0;font-size:13px;font-weight:600">Holding <select id="xdeal" style="font-size:16px;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);max-width:100%"></select></label>
+  <div class="two"><div class="card svgc"><div id="xchart"></div><div class="legend"><span><i style="background:var(--gold)"></i>Exit window index</span><span><i style="background:var(--navy);outline:1px solid #C9D2E0"></i>Gross US$ IRR if sold that quarter</span></div></div><div class="card" id="xout"></div></div>
+</div></section>
+
+<style>.bars{display:grid;gap:10px}.brow{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:13px}.brow .bar{height:22px}.brow b{text-align:right;font-variant-numeric:tabular-nums}</style>
+<section class="v" id="v-impact"><div class="wrap">
+  <h2>What the engine adds to each fund</h2>
+  <p class="note" style="max-width:75ch">Net US$ IRR: pro forma track record, base fund model, and the base model with the engine's modelled gains. Move the accuracy and exposure assumptions to test the range.</p>
+  <div class="two" style="margin-top:16px">
+    <div class="grid">
+      <div class="card"><h3>Private Credit</h3><div class="bars" id="bc" style="margin-top:12px"></div></div>
+      <div class="card"><h3>Private Strategic Equity</h3><div class="bars" id="be" style="margin-top:12px"></div></div>
+    </div>
+    <div class="card">
+      <h3>Assumptions</h3>
+      <div class="grid" style="gap:12px;margin-top:12px">
+        <div class="sl"><span>Model accuracy (AUROC)</span><input type="range" id="auc" min="0.55" max="0.9" step="0.01" value="0.70"><b id="aucv"></b></div>
+        <div class="sl"><span>Riskiest deals screened out</span><input type="range" id="exc" min="0.05" max="0.4" step="0.01" value="0.20"><b id="excv"></b></div>
+        <div class="sl"><span>Equity deals exposed to a devaluation</span><input type="range" id="fxe" min="0" max="0.4" step="0.01" value="0.20"><b id="fxev"></b></div>
+      </div>
+      <div id="imath" class="note" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="v" id="v-method"><div class="wrap">
+  <h2>How the engine works</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px" id="meth"></div>
+  <h3 style="margin:28px 0 10px">Data sources</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Sources</th><th>Refresh</th><th>In this prototype</th></tr></thead><tbody id="src"></tbody></table></div>
+  <h3 style="margin:28px 0 10px">Governance</h3>
+  <ul id="gov" style="max-width:80ch"></ul>
+  <p class="note">Framework adapted from Lee-St. John et al., PLOS Digital Health (2024) and arXiv (2026). Targets and modelled returns are not forecasts or guarantees; investors can lose capital. Prototype for discussion with professional investors.</p>
+</div></section>
+</main>
+
+<style>footer{background:var(--navy);color:#C9D2E0;font-size:12.5px;padding:22px 0}footer b{color:var(--gold)}</style>
+<footer><div class="wrap">VUNANI BERKSHIRE <b>| CAPITAL</b> · Data Engine prototype · December 2026 · For professional investors. Country data: IMF (Oct 2026), World Bank and IMF via Debt Justice (Jan 2026). Pipeline, portfolio and exit data are anonymised samples.</div></footer>
+
+<script>
+{
+const RAW=[["Angola",3.1,4.4,3.3,20.2,10.6,-4.1,-4.7,0.3,2.8,58.4,51.8,56.9,0,"oil"],["Benin",8.1,7.0,6.8,1.1,0.8,-2.7,-3.3,-5.7,-5.6,27.0,32.9,25.3,0,"cotton"],["Botswana",-0.7,4.4,2.2,2.8,7.2,-6.1,-6.9,3.1,-1.0,null,null,null,0,"diamonds"],["Burkina Faso",5.3,4.4,4.8,-0.5,2.1,-1.5,-3.8,5.8,-0.6,5.7,6.4,7.5,0,"gold"],["Burundi",4.2,3.6,4.7,34.0,10.5,-3.2,-3.5,-6.4,-6.8,5.0,4.2,6.5,0,"coffee"],["Cameroon",3.5,3.2,3.6,3.5,3.4,-2.1,-2.2,-3.8,-4.8,18.5,18.4,15.0,0,"oil/cocoa"],["Chad",5.1,4.5,5.4,-2.6,-0.7,-0.3,0.0,-0.6,1.3,15.1,11.0,13.0,1,"oil"],["DR Congo",5.7,5.2,5.7,7.4,4.3,-2.4,-2.7,-3.7,-1.9,4.8,4.1,7.1,0,"copper/cobalt"],["Rep. Congo",2.4,3.5,3.6,2.6,4.0,0.7,5.2,-5.1,5.2,28.1,28.3,15.8,1,"oil"],["Cote d'Ivoire",6.5,6.0,6.1,0.1,2.2,-3.0,-3.8,-0.6,-2.4,25.7,34.7,28.8,0,"cocoa"],["Ethiopia",9.2,9.2,7.8,16.0,11.7,-1.2,-2.0,-0.8,-2.5,11.9,12.5,19.0,1,"coffee/gold"],["Gabon",3.2,3.0,2.9,1.8,0.8,-12.1,-10.4,-6.0,1.3,null,null,null,0,"oil"],["Ghana",6.0,5.7,5.2,14.2,4.8,-1.3,-2.2,8.1,6.0,5.7,8.1,9.3,1,"gold/cocoa/oil"],["Guinea",6.9,7.2,7.8,3.1,6.3,-6.4,-3.7,-14.7,-10.7,8.6,10.6,10.8,0,"bauxite"],["Kenya",4.6,4.5,4.7,4.1,6.0,-6.5,-6.6,-2.8,-4.5,19.2,26.0,20.6,0,"diversified (oil importer)"],["Madagascar",3.1,3.8,4.5,8.0,8.4,-2.1,-4.5,-6.0,-8.7,11.2,11.4,12.3,0,"vanilla/nickel"],["Malawi",2.5,2.6,2.3,28.4,21.9,-10.2,-8.6,-13.8,-12.2,6.3,7.3,45.7,1,"tobacco"],["Mali",4.9,5.5,5.7,2.3,3.0,-1.5,-2.8,0.1,-3.4,7.7,7.3,6.4,0,"gold"],["Mauritius",3.2,2.7,3.2,3.7,4.7,-3.8,-4.1,-7.0,-7.9,null,null,null,0,"services"],["Mozambique",-0.2,1.0,2.0,4.4,5.6,-5.1,-3.3,-13.5,-41.0,12.4,15.9,13.0,1,"LNG/coal"],["Namibia",1.7,2.0,2.7,3.5,4.1,-5.9,-5.8,-13.1,-16.9,null,null,null,0,"uranium/diamonds"],["Niger",6.9,7.0,6.5,-4.7,-1.9,-2.9,-3.4,-3.7,-3.0,10.9,20.9,18.4,0,"uranium/oil"],["Nigeria",4.0,4.2,4.3,23.0,15.6,-1.8,-3.3,4.8,7.0,13.3,21.3,19.0,0,"oil"],["Rwanda",9.4,7.4,7.2,7.0,12.3,-4.4,-3.6,-9.8,-10.5,11.4,9.2,13.3,0,"diversified"],["Senegal",6.7,null,null,1.4,null,-6.4,null,-1.2,null,22.3,32.6,41.5,0,"oil/gas"],["Sierra Leone",4.8,4.0,4.4,7.6,13.8,-4.2,-2.9,-5.2,-4.7,21.8,16.6,21.0,0,"iron/diamonds"],["South Africa",1.1,1.0,1.3,3.2,4.4,-5.6,-4.4,-0.5,-0.7,null,null,null,0,"PGMs/gold"],["Tanzania",5.9,6.0,5.9,3.3,4.0,-2.6,-2.6,-2.6,-2.7,15.5,14.5,15.0,0,"gold"],["Togo",6.3,5.0,5.3,0.4,1.1,-3.2,-3.4,-2.8,-4.8,11.6,14.4,22.7,0,"phosphates"],["Uganda",6.7,6.2,9.9,3.6,4.2,-6.6,-5.8,-5.1,-7.3,14.6,15.8,16.1,0,"gold/coffee"],["Zambia",3.8,5.6,4.9,13.9,8.0,-3.8,-5.4,-5.5,2.3,7.0,13.0,23.7,1,"copper"],["Zimbabwe",8.3,5.0,3.5,81.4,4.0,0.1,2.0,3.6,5.3,null,null,null,1,"gold/PGMs"],["Egypt",4.4,5.1,4.7,20.4,13.3,-6.6,-11.4,-4.2,-4.4,28.6,50.8,65.6,0,"diversified (Suez)"],["Morocco",4.9,4.5,4.2,0.8,0.9,-3.5,-3.9,-2.4,-4.9,9.2,16.0,5.9,0,"phosphates"],["Tunisia",2.7,2.4,2.0,5.3,5.5,-5.3,-8.6,-3.3,-4.9,23.3,28.0,29.4,0,"diversified"]];
+const K=["c","g25","g26","g27","cpi25","cpi26","fis25","fis26","ca25","ca26","ds23","ds24","ds25","crisis","exp"];
+const C=RAW.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const f1=x=>(x==null||isNaN(x))?"–":(Math.round(x*10)/10).toFixed(1);
+const pc=x=>(x*100).toFixed(1)+"%";
+const mean=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const ff=(a,b)=>a!=null?a:b;
+// derived indicators
+const TOT={oil:1,gold:1,copper:1,cobalt:1,PGMs:1,uranium:1,LNG:1,gas:1,bauxite:.5,phosphates:.5,iron:0,diamonds:-.5,cocoa:-1,coffee:-1,tobacco:0,vanilla:0,nickel:0,cotton:0,services:0,coal:0};
+const totOf=e=>{if(e.startsWith("diversified (oil"))return -1;if(e==="diversified")return -.5;if(e.startsWith("diversified"))return 0;const p=e.split("/").map(x=>TOT[x.trim()]??0);return p.reduce((a,b)=>a+b,0)/p.length};
+C.forEach(c=>{c.g_avg=mean([c.g25,c.g26,c.g27]);c.cpi_chg=c.cpi26!=null?c.cpi26-c.cpi25:null;c.fis_chg=c.fis26!=null?c.fis26-c.fis25:null;c.ca_chg=c.ca26!=null?c.ca26-c.ca25:null;c.ds_avg=mean([c.ds23,c.ds24,c.ds25]);c.ds_trend=c.ds25!=null?c.ds25-c.ds23:null;c.tot=totOf(c.exp)});
+function prank(key,dir){const v=C.map(c=>c[key]==null?null:c[key]*dir);const ok=v.filter(x=>x!=null).sort((a,b)=>a-b);return v.map(x=>{if(x==null)return .5;let lo=0,eq=0;ok.forEach(y=>{if(y<x)lo++;else if(y===x)eq++});return (lo+(eq+1)/2)/ok.length})}
+const IND={g_avg:1,g26:1,cpi26:-1,cpi_chg:-1,fis26:1,fis_chg:1,ca26:1,ca_chg:1,ds_avg:-1,ds25:-1,ds_trend:-1,tot:1};
+const R={};for(const k in IND)R[k]=prank(k,IND[k]);
+const FAM={growth:["g_avg","g26"],inf:["cpi26","cpi_chg"],fis:["fis26","fis_chg"],ext:["ca26","ca_chg"],debt:["ds_avg","ds25","ds_trend"],tot:["tot"]};
+const FN={growth:"Growth",inf:"Inflation",fis:"Fiscal",ext:"External",debt:"Debt service",tot:"Terms of trade 2026"};
+C.forEach((c,i)=>{c.F={};for(const f in FAM)c.F[f]=mean(FAM[f].map(k=>R[k][i]))});
+// FX pressure
+
+C.forEach(c=>{c._ca=-ff(c.ca26,c.ca25);c._cpi=ff(c.cpi26,c.cpi25);c._ds=c.ds25;c._fis=-ff(c.fis26,c.fis25)});
+const PR=["_ca","_cpi","_ds","_fis"].map(k=>prank(k,1));
+C.forEach((c,i)=>{c.fx=mean(PR.map(p=>p[i]))});
+const DEFW={debt:35,ext:20,fis:15,inf:15,tot:15},EQW={growth:35,inf:20,ext:20,fis:10,tot:15};
+let W=Object.assign({},DEFW);try{const s=JSON.parse(localStorage.getItem("vbc-w")||"null");if(s)W=Object.assign(W,s)}catch(e){}
+function score(){const tw=Object.values(W).reduce((a,b)=>a+b,0)||1;C.forEach(c=>{c.cr=Object.keys(W).reduce((s,f)=>s+W[f]*c.F[f],0)/tw;c.eq=Object.keys(EQW).reduce((s,f)=>s+EQW[f]*c.F[f],0)/100});const med=[...C].map(c=>c.cr).sort((a,b)=>a-b)[Math.floor(C.length/2)];C.forEach(c=>{c.flags=[];if(c.crisis&&c.cr>med)c.flags.push(["Repricing candidate","g"]);if(c.ds25!=null&&c.ds25>30)c.flags.push(["Debt service >30% of revenue","r"]);if(c.fx>.7)c.flags.push(["High FX pressure","r"]);if(c.ds25==null)c.flags.push(["No debt-service data",""]);if(c.tot>=1&&c.F.fis<.5)c.flags.push(["Commodity windfall",""])})}
+const byName=n=>C.find(c=>c.c===n);
+// sector lens
+const SECT=["Agri-processing and food","Fertiliser","Power and renewables","Mining midstream","Logistics and ports","Banks and trade finance","Digital and fintech","Healthcare and pharma"];
+function lens(c){const s=Object.fromEntries(SECT.map(x=>[x,50]));const why=Object.fromEntries(SECT.map(x=>[x,[]]));const add=(k,v,w)=>{s[k]+=v;why[k].push(w)};const e=c.exp;
+add("Agri-processing and food",10,"Africa imports ~US$50bn of food a year");add("Fertiliser",5,"regional import substitution");
+if(/gold|copper|cobalt|PGMs|bauxite|iron|uranium/.test(e)){add("Mining midstream",25,"mineral exporter");add("Logistics and ports",10,"export corridors")}
+if(/oil|gas|LNG/.test(e)){add("Fertiliser",15,"gas feedstock");add("Power and renewables",10,"energy base")}
+if(/oil importer|^diversified$/.test(e)){add("Power and renewables",15,"high fuel import bill");add("Banks and trade finance",15,"import finance demand")}
+if(/cocoa|coffee|cotton|tobacco|vanilla/.test(e)){add("Agri-processing and food",20,"value-add on soft commodities")}
+if(/phosphates/.test(e))add("Fertiliser",25,"phosphate base");
+if(c.fx>.65){add("Banks and trade finance",10,"FX stress raises trade-finance demand");add("Digital and fintech",-10,"local-currency revenue at risk");add("Healthcare and pharma",-5,"import-dependent inputs");add("Mining midstream",5,"US$ earnings")}
+if(c.F.growth>.65){add("Digital and fintech",15,"fast growth");add("Healthcare and pharma",10,"rising demand")}
+add("Agri-processing and food",10,"Gulf food-security demand");add("Logistics and ports",10,"Gulf port investors");add("Power and renewables",5,"Gulf energy investors");
+return SECT.map(k=>({k,v:Math.max(0,Math.min(100,s[k])),w:why[k]})).sort((a,b)=>b.v-a.v)}
+// deals (anonymised samples)
+const D=[
+{id:"C1",n:"Pan-African bank: senior debt and trade-finance programme",f:"credit",c:"Cameroon",sec:"Banks and trade finance",size:340,t:50,hc:.8,off:0,gua:1,osh:1,cpn:13.5,ten:5,inv:1},
+{id:"C2",n:"Gold mine restart with refiner offtake",f:"credit",c:"Mali",sec:"Mining midstream",size:150,t:40,hc:1,off:1,gua:0,osh:1,cpn:14.5,ten:5,inv:1},
+{id:"C3",n:"Gold producer facility, refinery offtake",f:"credit",c:"Zimbabwe",sec:"Mining midstream",size:150,t:40,hc:1,off:1,gua:0,osh:1,cpn:14.0,ten:4,inv:0},
+{id:"C4",n:"Tier-2 bank senior loan",f:"credit",c:"Tanzania",sec:"Banks and trade finance",size:15,t:15,hc:.5,off:0,gua:0,osh:0,cpn:13.5,ten:4,inv:1},
+{id:"C5",n:"Construction equipment financing",f:"credit",c:"Kenya",sec:"Logistics and ports",size:25,t:20,hc:.2,off:0,gua:0,osh:0,cpn:15.0,ten:4,inv:1},
+{id:"C6",n:"Sovereign sukuk allocation",f:"credit",c:"Angola",sec:"Banks and trade finance",size:1000,t:50,hc:1,off:0,gua:0,osh:0,cpn:11.0,ten:7,inv:0},
+{id:"E1",n:"100MW solar IPP, US$-indexed tariff",f:"equity",c:"Zimbabwe",sec:"Power and renewables",size:90,t:30,usd:.7,e0:9,m0:7,g:.10,mT:8,nd:3,T:5,co:1,inv:1},
+{id:"E2",n:"Gas-to-urea fertiliser platform",f:"equity",c:"Tanzania",sec:"Fertiliser",size:200,t:50,usd:.6,e0:25,m0:6.5,g:.12,mT:8,nd:2,T:5,co:1,inv:0},
+{id:"E3",n:"Agri-processing and cold chain",f:"equity",c:"Kenya",sec:"Agri-processing and food",size:60,t:25,usd:.3,e0:8,m0:7,g:.15,mT:8,nd:1.5,T:5,co:0,inv:1},
+{id:"E4",n:"Copper concentrate logistics",f:"equity",c:"Zambia",sec:"Logistics and ports",size:120,t:40,usd:.9,e0:14,m0:6,g:.10,mT:7,nd:2,T:5,co:1,inv:1},
+{id:"E5",n:"Payments and merchant fintech",f:"equity",c:"Nigeria",sec:"Digital and fintech",size:40,t:20,usd:.1,e0:4,m0:9,g:.20,mT:9,nd:0,T:5,co:0,inv:0},
+{id:"E6",n:"Phosphate fertiliser blending",f:"equity",c:"Morocco",sec:"Fertiliser",size:70,t:30,usd:.5,e0:10,m0:7,g:.10,mT:8,nd:1.5,T:5,co:1,inv:0}];
+let STRAT="all";
+const vis=d=>STRAT==="all"||d.f===STRAT;
+function dealScore(d){const c=byName(d.c);const L=lens(c).find(x=>x.k===d.sec).v;const parts=[];const cp=(d.f==="credit"?c.cr:c.eq)*40;parts.push(["Country ("+(d.f==="credit"?"credit":"equity")+" score)",cp]);
+let st=0;if(d.f==="credit"){st=d.hc*15+d.off*10+d.gua*10+d.osh*8;parts.push(["Structure: hard currency, offtake, guarantee, offshore account",st])}else{st=d.usd*15+d.co*8+5;parts.push(["Structure: US$ earnings, strategic co-investor, board seat",st])}
+const sp=L/100*15;parts.push(["Sector lens for this country",sp]);const fxp=-c.fx*(1-(d.f==="credit"?d.hc:d.usd))*20;parts.push(["Currency exposure penalty",fxp]);
+const s=Math.max(0,Math.min(100,cp+st+sp+fxp+10));return{s,parts,c}}
+function credit(d,o={}){const x=Object.assign({},d,o);const {s,c}=dealScore(x);const pd=(0.4+18*Math.exp(-s/22))/100;const rec=Math.min(.95,.70+.08*x.off+.08*x.gua+.06*x.osh);const el=pd*(1-rec)*100;const dep=c.fx*12;const fxd=(1-x.hc)*dep*.35;const cost=2.5;const net=x.cpn-el-fxd-cost;const req=10.57+el+fxd+cost;return{s,pd,rec,el,fxd,net,req,dep}}
+function irr(cfs){let lo=-.99,hi=2;const f=r=>cfs.reduce((a,v,i)=>a+v/Math.pow(1+r,i),0);for(let k=0;k<200;k++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}return (lo+hi)/2}
+function equity(d,o={}){const x=Object.assign({},d,o);const c=byName(x.c);const dep=(x.dep!=null?x.dep:c.fx*12)/100;const eq0=x.m0*x.e0-x.nd*x.e0;const eT=x.e0*Math.pow(1+x.g,x.T);const evT=x.mT*eT;const eqT=evT-x.nd*x.e0*.5;const fxf=(1-x.usd)*Math.pow(1-dep,x.T)+x.usd;const cost=eq0*(1-(x.step||0)*(1-x.usd));const usdT=eqT*fxf;const g=Math.pow(usdT/cost,1/x.T)-1;return{gross:g,net:g-.041,moic:usdT/cost,dep}}
+// ---------- overview
+const STG=[["originate","Originate","Sovereign and Sector Monitor ranks 35 countries and 8 sectors"],["analyse","Analyse","Deal Score ranks the pipeline before committee"],["price","Value and price","Default, recovery and FX drive the coupon; growth and FX drive equity value"],["enter","Enter","FX and Commodity Radar: enter now, hedge or stage"],["monitor","Create value","Early warning months before covenant tests"],["exit","Exit","Exit Window Tracker times sales to buyers, rates and FX"]];
+function overview(){$("#flow").innerHTML=STG.map(([h,t,d],i)=>`<a href="#${h}"><em>${i+1}</em><b>${t}</b><small>${d}</small></a>`).join("");
+const top=[...C].sort((a,b)=>b.cr-a.cr);const al=[];
+al.push(["Debt-service wall","Malawi, Egypt and Senegal now spend 46%, 66% and 42% of revenue on external debt service"]);
+const rp=C.filter(c=>c.flags.some(f=>f[0]==="Repricing candidate")).map(c=>c.c);al.push(["Repricing candidates",rp.join(", ")]);
+const fx=[...C].sort((a,b)=>b.fx-a.fx).slice(0,3).map(c=>c.c);al.push(["Highest FX pressure",fx.join(", ")]);
+const mon=PORT.filter(p=>p.status!=="On track").map(p=>p.d.id+" "+p.status.toLowerCase());al.push(["Portfolio flags",mon.join("; ")||"none"]);
+$("#alerts").innerHTML=al.map(([a,b])=>`<div style="border-top:1px solid #24385E;padding:10px 0"><b style="color:var(--gold);font-size:13px">${esc(a)}</b><div style="font-size:14px">${esc(b)}</div></div>`).join("");
+const dv=D.filter(vis);$("#kpis").innerHTML=[[C.length,"countries ranked monthly"],[dv.length,"pipeline deals scored"],[PORT.filter(p=>p.status!=="On track"&&vis(p.d)).length,"holdings flagged"],[STRAT==="equity"?"+1.5–3 pts":STRAT==="credit"?"+0.4–0.6 pts":"+0.4 to +3 pts","modelled net IRR gain"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
+// ---------- originate
+let SELC="Tanzania";
+function originate(){const rows=[...C].sort((a,b)=>(STRAT==="equity"?b.eq-a.eq:b.cr-a.cr));
+$("#ctab tbody").innerHTML=rows.map((c,i)=>`<tr data-c="${esc(c.c)}" class="${c.c===SELC?"sel":""}" tabindex="0"><td>${i+1}</td><td><b>${esc(c.c)}</b></td><td class="sc">${c.cr.toFixed(2)}</td><td class="sc">${c.eq.toFixed(2)}</td><td><div class="bar" style="width:70px;display:inline-block;vertical-align:middle"><i style="width:${c.fx*100}%;background:${c.fx>.7?"var(--red)":"var(--gold)"}"></i></div> ${c.fx.toFixed(2)}</td><td>${c.flags.map(f=>`<span class="tag ${f[1]}">${esc(f[0])}</span>`).join("")}</td></tr>`).join("");
+$("#wts").innerHTML=Object.keys(W).map(k=>`<div class="sl"><span>${FN[k]}</span><input type="range" min="0" max="50" step="5" value="${W[k]}" data-w="${k}" aria-label="${FN[k]} weight"><b>${W[k]}</b></div>`).join("");
+cdetail()}
+function cdetail(){const c=byName(SELC);const L=lens(c);
+$("#cdetail").innerHTML=`<h3>${esc(c.c)}</h3><p class="note" style="margin:4px 0 10px">Main export: ${esc(c.exp)}${c.crisis?" · credit event 2015–25":""}</p>
+<div class="grid" style="gap:6px">${Object.keys(FAM).map(f=>`<div class="sl"><span>${FN[f]}</span><div class="bar"><i style="width:${c.F[f]*100}%"></i></div><b>${c.F[f].toFixed(2)}</b></div>`).join("")}</div>
+<table style="margin-top:12px"><tr><td>Growth 2025 / 26 / 27</td><td class="sc">${f1(c.g25)} / ${f1(c.g26)} / ${f1(c.g27)}%</td></tr><tr><td>Inflation 2025 → 2026</td><td class="sc">${f1(c.cpi25)} → ${f1(c.cpi26)}%</td></tr><tr><td>Fiscal balance 2026</td><td class="sc">${f1(ff(c.fis26,c.fis25))}% GDP</td></tr><tr><td>Current account 2026</td><td class="sc">${f1(ff(c.ca26,c.ca25))}% GDP</td></tr><tr><td>Debt service, % revenue 2023 → 2025</td><td class="sc">${f1(c.ds23)} → ${f1(c.ds25)}</td></tr></table>
+<h3 style="margin-top:16px">Sector lens</h3><p class="note">Prototype rules: commodity mix, import bills, Gulf demand, FX pressure and growth.</p>
+<div class="grid" style="gap:6px;margin-top:6px">${L.map(x=>`<div class="sl" title="${esc(x.w.join("; "))}"><span>${esc(x.k)}</span><div class="bar"><i style="width:${x.v}%;background:var(--gold)"></i></div><b>${x.v}</b></div>`).join("")}</div>
+<p class="note" style="margin-top:8px">Top sector drivers: ${esc(L[0].w.join("; "))}.</p>`}
+// ---------- analyse
+let SELD="C2";
+function verdictOf(d){if(d.f==="credit"){const r=credit(d);if(r.net>=10.57)return["Approve at "+d.cpn.toFixed(1)+"%","g"];if(r.req-d.cpn<=2&&r.fxd<1)return["Reprice to "+r.req.toFixed(1)+"%",""];if(r.fxd>=1)return["Restructure: add hard-currency collections",""];return["Decline or restructure","r"]}const e=equity(d);if(e.net>=.15)return["Proceed","g"];if(e.net>=.11)return["Proceed with value-creation plan",""];return["Renegotiate entry price","r"]}
+function analyse(){const ds=D.filter(vis).map(d=>({d,...dealScore(d)})).sort((a,b)=>b.s-a.s);if(!ds.some(x=>x.d.id===SELD))SELD=ds[0].d.id;
+$("#dtab tbody").innerHTML=ds.map((x,i)=>{const v=verdictOf(x.d);return`<tr data-d="${x.d.id}" class="${x.d.id===SELD?"sel":""}" tabindex="0"><td>${i+1}</td><td><b>${esc(x.d.n)}</b></td><td>${x.d.f==="credit"?"Credit":"Equity"}</td><td>${esc(x.d.c)}</td><td class="sc">${x.d.size}</td><td class="sc">${x.s.toFixed(0)}</td><td><span class="tag ${v[1]}">${esc(v[0])}</span></td></tr>`}).join("");
+const x=ds.find(z=>z.d.id===SELD);const d=x.d;
+$("#ddetail").innerHTML=`<h3>${esc(d.n)}</h3><p class="note">${d.f==="credit"?"Private Credit":"Strategic Equity"} · ${esc(d.c)} · ${esc(d.sec)} · fund ticket US$${d.t}m</p>
+<div style="font-size:44px;font-weight:800;color:light-dark(var(--navy),var(--gold));line-height:1">${x.s.toFixed(0)}<span style="font-size:16px;color:var(--mut)"> / 100</span></div>
+<div class="grid" style="gap:8px;margin-top:12px">${x.parts.map(([k,v])=>`<div class="brow" style="grid-template-columns:minmax(0,1fr) 120px 3em"><span style="font-size:12.5px">${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,Math.abs(v)/40*100)}%;background:${v<0?"var(--red)":"var(--gold)"}"></i></div><b>${v>=0?"+":""}${v.toFixed(1)}</b></div>`).join("")}</div>
+<p class="note" style="margin-top:10px">${d.f==="credit"?`One-year default probability ${pc(credit(d).pd)}; expected recovery ${pc(credit(d).rec)}.`:`Gross US$ IRR ${pc(equity(d).gross)}; net about ${pc(equity(d).net)}.`} Base of 10 points applies to all deals.</p>
+<p style="margin-top:10px"><a href="#price" data-go="${d.id}" style="color:var(--dg);font-weight:700">Price this deal →</a></p>`}
+// ---------- price
+let PD="C2",POV={};
+function price(){const opts=D.filter(vis);if(!opts.some(d=>d.id===PD)){PD=opts[0].id;POV={}}
+$("#pdeal").innerHTML=opts.map(d=>`<option value="${d.id}" ${d.id===PD?"selected":""}>${esc(d.id+" · "+d.n+" ("+d.c+")")}</option>`).join("");
+const d=D.find(z=>z.id===PD);const x=Object.assign({},d,POV);
+const fields=d.f==="credit"?[["cpn","Coupon, US$ %",.25],["hc","Hard-currency share (0–1)",.1],["off","Offtake contract (0/1)",1],["gua","DFI guarantee (0/1)",1],["osh","Offshore collection account (0/1)",1],["ten","Tenor, years",1]]:[["m0","Entry EV/EBITDA",.5],["g","EBITDA growth a year (0.15 = 15%)",.01],["mT","Exit EV/EBITDA",.5],["nd","Net debt / EBITDA at entry",.5],["usd","US$-earning share (0–1)",.1],["T","Hold, years",1]];
+$("#pform").innerHTML=fields.map(([k,l,st])=>`<label>${esc(l)}<input type="number" step="${st}" data-p="${k}" value="${x[k]}"></label>`).join("")+`<p class="note" style="grid-column:1/-1">Change any input; results update at once. <button id="preset" style="border:1px solid var(--line);background:none;color:var(--ink);padding:6px 12px;border-radius:4px;min-height:40px">Restore deal</button></p>`;
+pout()}
+function pout(){const d=D.find(z=>z.id===PD);if(d.f==="credit"){const r=credit(d,POV);
+$("#pout").innerHTML=[[r.s.toFixed(0),"deal score"],[pc(r.pd),"one-year default probability"],[pc(r.rec),"expected recovery"],[r.el.toFixed(2)+"%","expected loss a year"],[r.fxd.toFixed(2)+"%","currency drag a year"],[r.net.toFixed(2)+"%","net US$ IRR to investors"],[r.req.toFixed(2)+"%","coupon needed for 10.57% net"],[(Object.assign({},d,POV).cpn).toFixed(2)+"%","coupon offered"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
+$("#pverd").textContent="Engine view: "+verdictOf(Object.assign({},d,POV))[0]+". Fund base model: 10.57% net."}else{const r=equity(d,POV);const r0=equity(d,Object.assign({},POV,{dep:0}));
+$("#pout").innerHTML=[[dealScore(Object.assign({},d,POV)).s.toFixed(0),"deal score"],[pc(r.dep),"expected local-currency depreciation a year"],[r.moic.toFixed(2)+"x","gross US$ multiple"],[pc(r.gross),"gross US$ IRR"],[pc(r.net),"net US$ IRR (after fees and carry)"],[pc(r0.gross),"gross IRR with no currency move"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
+$("#pverd").textContent="Engine view: "+verdictOf(Object.assign({},d,POV))[0]+". Fund target: 15–18% net; base model 16.28%."}}
+// ---------- enter
+function enter(){$("#etab tbody").innerHTML=D.filter(vis).map(d=>{const c=byName(d.c);const exp=d.f==="credit"?d.hc:d.usd;const step=Math.min(.25,c.fx*.3);let now,alt,adv;
+if(d.f==="credit"){const r=credit(d);now=r.net;const h=credit(d,{hc:Math.min(1,d.hc+.4)});alt=h.net-.3;adv=verdictOf(d)[0].startsWith("Decline")?"Do not enter until restructured":(1-d.hc)*c.fx>.3?"Add hard-currency collections or hedge before signing":"Enter now";return`<tr><td><b>${esc(d.n)}</b></td><td>${esc(d.c)}</td><td class="sc">${c.fx.toFixed(2)}</td><td>${Math.round(exp*100)}% hard currency</td><td class="sc">${now.toFixed(1)}% net</td><td class="sc">${alt.toFixed(1)}% net (hedged)</td><td><span class="tag ${adv==="Enter now"?"g":""}">${esc(adv)}</span></td></tr>`}
+const e1=equity(d);const e2s=equity(d,{step,dep:c.fx*12*.6});const e2={gross:c.fx*e2s.gross+(1-c.fx)*(e1.gross-.005)};const gain=(e2.gross-e1.gross)*100;adv=gain>1.5?"Stage entry: commit half now, half after the currency adjusts":gain>.7?"Hedge the first two years":"Enter now";
+return`<tr><td><b>${esc(d.n)}</b></td><td>${esc(d.c)}</td><td class="sc">${c.fx.toFixed(2)}</td><td>${Math.round(exp*100)}% US$ earnings</td><td class="sc">${pc(e1.gross)} gross</td><td class="sc">${pc(e2.gross)} gross (staged)</td><td><span class="tag ${adv==="Enter now"?"g":""}">${esc(adv)}</span></td></tr>`}).join("")}
+// ---------- monitor (synthetic)
+const M=18;const mlabels=Array.from({length:M},(_,i)=>{const d=new Date(2025,6+i,1);return d.toLocaleString("en",{month:"short"})+" "+String(d.getFullYear()).slice(2)});
+function ser(base,start,slope,wig,ph){return Array.from({length:M},(_,i)=>base+Math.sin(i*.9+ph)*wig+(i>=start?Math.pow(i-start+1,1.35)*slope:0))}
+const PORT=D.filter(d=>d.inv).map((d,j)=>{let a,b,la,lb,trouble=false;
+if(d.f==="credit"){const bad=d.id==="C5";trouble=bad;a=ser(32,bad?9:99,bad?1.6:0,1.5,j);b=ser(8,bad?10:99,bad?1.1:0,.6,j+1);la="Borrower payment days";lb="Days to convert local currency"}
+else{const bad=d.id==="E3";trouble=bad;a=ser(101,bad?8:99,bad?-1.6:0,1.5,j).map((v,i)=>v+i*.8);b=ser(100,99,0,1.5,j+2).map((v,i)=>v+i*.8);la="Revenue vs budget (index)";lb="Budget path (index)"}
+const risk=a.map((v,i)=>{let z=d.f==="credit"?.12*(v-42)+.10*(b[i]-16):.12*((b[i]-v)-6);return 1/(1+Math.exp(-z))});
+const flagAt=risk.findIndex(x=>x>.35);const now=risk[M-1],prev=risk[M-4];const status=now>.5?"Action":now>.35?"Watch":"On track";
+const act=status==="On track"?"Routine monitoring":d.f==="credit"?"Meet borrower; draw reserve account; review covenants before test":"Board review: pricing, costs and working capital; consider add-on";
+return{d,a,b,la,lb,risk,flagAt,now,trend:now-prev,status,act}});
+let SELM=(PORT.find(p=>p.status==="Action")||PORT[0]).d.id;
+function lineSVG(series,labels,opt={}){const w=640,h=240,p={l:38,r:opt.r2?40:14,t:12,b:28};const all=series.filter(s=>!s.r2).flatMap(s=>s.v);const mn=opt.min??Math.min(...all),mx=opt.max??Math.max(...all);const X=i=>p.l+(w-p.l-p.r)*i/(labels.length-1);const Y=v=>h-p.b-(h-p.t-p.b)*(v-mn)/((mx-mn)||1);const Y2=v=>h-p.b-(h-p.t-p.b)*v;
+let g=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opt.aria||"chart")}">`;for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${p.l}" x2="${w-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${Math.round(v)}</text>`}
+labels.forEach((l,i)=>{if(i%3===0||i===labels.length-1)g+=`<text x="${X(i)}" y="${h-8}" font-size="10" text-anchor="middle" fill="var(--mut)">${esc(l)}</text>`});
+if(opt.flag!=null&&opt.flag>=0)g+=`<line x1="${X(opt.flag)}" x2="${X(opt.flag)}" y1="${p.t}" y2="${h-p.b}" stroke="var(--gold)" stroke-width="2"/><text x="${X(opt.flag)+4}" y="${p.t+10}" font-size="11" fill="var(--dg)" font-weight="700">${opt.flagLabel||"Engine flag"}</text>`;
+series.forEach(s=>{const yy=s.r2?Y2:Y;if(s.area)g+=`<path d="M${X(0)},${h-p.b} ${s.v.map((v,i)=>`L${X(i)},${yy(v)}`).join(" ")} L${X(s.v.length-1)},${h-p.b}Z" fill="var(--gold)" opacity=".18"/>`;g+=`<polyline fill="none" stroke="${s.col}" stroke-width="${s.wd||2.2}" ${s.dash?'stroke-dasharray="5 4"':""} points="${s.v.map((v,i)=>`${X(i)},${yy(v)}`).join(" ")}"/>`});
+if(opt.r2)for(let k=0;k<=4;k++)g+=`<text x="${w-p.r+6}" y="${Y2(k/4)+4}" font-size="10" fill="var(--dg)">${k*25}%</text>`;
+return g+"</svg>"}
+function monitor(){const ps=PORT.filter(p=>vis(p.d));if(!ps.some(p=>p.d.id===SELM))SELM=ps[0].d.id;
+$("#mtab tbody").innerHTML=ps.map(p=>`<tr data-m="${p.d.id}" class="${p.d.id===SELM?"sel":""}" tabindex="0"><td><b>${esc(p.d.n)}</b><div class="note">${esc(p.d.c)}</div></td><td>${p.d.f==="credit"?"Credit":"Equity"}</td><td class="sc">${pc(p.now)}</td><td class="sc" style="color:${p.trend>0.05?"var(--red)":"inherit"}">${p.trend>0?"▲":"▼"} ${(Math.abs(p.trend)*100).toFixed(1)} pts</td><td><span class="tag ${p.status==="On track"?"g":p.status==="Action"?"r":""}">${p.status}</span></td><td style="font-size:12.5px">${esc(p.act)}</td></tr>`).join("");
+const p=PORT.find(z=>z.d.id===SELM);$("#mtitle").textContent=p.d.n;
+$("#mchart").innerHTML=lineSVG([{v:p.risk,col:"var(--gold)",r2:1,area:1,wd:1.8},{v:p.a,col:"light-dark(#0B1F3F,#E8ECF3)"},{v:p.b,col:"var(--mut)",dash:1}],mlabels,{r2:1,flag:p.flagAt,aria:"Monitoring series for "+p.d.n});
+$("#mleg").innerHTML=`<span><i style="background:light-dark(#0B1F3F,#E8ECF3)"></i>${esc(p.la)}</span><span><i style="background:var(--mut)"></i>${esc(p.lb)}</span><span><i style="background:var(--gold)"></i>Model risk, 12 months (right axis)</span>`;
+$("#mnote").textContent=p.flagAt>=0?`Flagged in ${mlabels[p.flagAt]}: ${p.d.f==="credit"?"payments and currency conversion slowing before the accounts show it.":"revenue falling behind budget across three consecutive months."}`:"No flag: indicators within normal range."}
+// ---------- exit
+let XD=null;
+function exitv(){const hs=D.filter(d=>d.f==="equity");if(!XD||!hs.some(d=>d.id===XD))XD=hs[0].id;
+$("#xdeal").innerHTML=hs.map(d=>`<option value="${d.id}" ${d.id===XD?"selected":""}>${esc(d.id+" · "+d.n+" ("+d.c+")")}</option>`).join("");
+const d=D.find(z=>z.id===XD);const c=byName(d.c);const Q=Array.from({length:12},(_,i)=>`Y${3+Math.floor(i/4)} Q${i%4+1}`);
+const win=Q.map((_,i)=>{const buyer=55+20*Math.sin((i+d.e0)/2.2)*(d.co?1.1:.8);const rates=10+i*1.2;const fx=(1-c.fx)*20;return Math.max(5,Math.min(95,buyer*.6+rates+fx-8))});
+const irrs=Q.map((_,i)=>{const T=3+i/4;const m=d.mT*(.85+.3*win[i]/100);return equity(d,{T,mT:m}).gross*100});
+const best=irrs.indexOf(Math.max(...irrs.slice(2)),2);const fixed=8;
+$("#xchart").innerHTML=lineSVG([{v:win,col:"var(--gold)"},{v:irrs.map(v=>v*3),col:"light-dark(#0B1F3F,#E8ECF3)"}],Q,{min:0,max:100,flag:best,flagLabel:"Best exit",aria:"Exit window for "+d.n});
+$("#xout").innerHTML=`<h3>${esc(d.n)}</h3><p class="note">${esc(d.c)} · entry ${d.m0}x EV/EBITDA · ${Math.round(d.usd*100)}% US$ earnings</p>
+<div class="out" style="margin-top:12px"><div><b>${Q[best]}</b><span>recommended exit window</span></div><div><b>${irrs[best].toFixed(1)}%</b><span>gross US$ IRR at that exit</span></div><div><b>${irrs[fixed].toFixed(1)}%</b><span>gross IRR at a fixed year-5 sale (${Q[fixed]})</span></div><div><b>${(irrs[best]-irrs[fixed]>=0?"+":"")+(irrs[best]-irrs[fixed]).toFixed(1)} pts</b><span>gain from timing the exit</span></div></div>
+<p class="note" style="margin-top:12px">Index combines Gulf and strategic buyer demand, the interest-rate path and currency stability in ${esc(d.c)} (FX pressure ${c.fx.toFixed(2)}). The IRR line is scaled ×3 to share the axis.</p>
+<h3 style="margin-top:14px">Likely buyers</h3><p style="font-size:14px">${d.co?"Strategic co-investor (right of first offer), Gulf strategic and state investors, sector trade buyers":"Regional trade buyers, Gulf family offices, secondary funds"}</p>`}
+// ---------- impact
+const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x));const d=.3989423*Math.exp(-x*x/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const ninv=p=>{let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(ncdf(m)<p)lo=m;else hi=m}return (lo+hi)/2};
+function impact(){const auc=+$("#auc").value,ex=+$("#exc").value,fe=+$("#fxe").value;$("#aucv").textContent=auc.toFixed(2);$("#excv").textContent=Math.round(ex*100)+"%";$("#fxev").textContent=Math.round(fe*100)+"%";
+const dp=Math.SQRT2*ninv(auc);const tpr=ncdf(dp+ninv(ex));const loss=1.25,nl=loss*(1-tpr)/(1-ex);const cu=loss-nl;
+const sel=Math.max(0,(auc-.55)*14)*.8;const tim=fe*.5*9*.8;const eu=sel+tim;
+const bars=(el,rows,mx)=>{$(el).innerHTML=rows.map(([l,v,col,txt])=>`<div class="brow"><span>${l}</span><div class="bar"><i style="width:${v/mx*100}%;background:${col}"></i></div><b>${txt||v.toFixed(2)+"%"}</b></div>`).join("")};
+bars("#bc",[["Pro forma track record",7.9,"var(--mut)"],["Base fund model",10.57,"light-dark(#0B1F3F,#C9D2E0)"],["With the data engine",10.57+cu,"var(--gold)"],["Local-currency frontier credit",7.9,"var(--line)","7.90%"]],14);
+bars("#be",[["Pro forma track record",8.9,"var(--mut)"],["Base fund model",16.28,"light-dark(#0B1F3F,#C9D2E0)"],["With the data engine",16.28+eu,"var(--gold)"],["EM private equity, 10 years",8.24,"var(--line)"]],22);
+$("#imath").innerHTML=`Credit: screening out the riskiest ${Math.round(ex*100)}% at AUROC ${auc.toFixed(2)} removes ${Math.round(tpr*100)}% of defaults; annual loss falls from 1.25% to ${nl.toFixed(2)}% (+${cu.toFixed(2)} pts). Equity: selection +${sel.toFixed(1)} pts and entry timing +${tim.toFixed(1)} pts net. Expected loss of 1.25% is consistent with DFI data for sub-Saharan Africa (6.05% default, 78% recovery). Equity benchmark: Cambridge Associates EM PE & VC, 10-year net to June 2026. Modelled, not forecast.`}
+// ---------- method
+function method(){$("#meth").innerHTML=[["1. Assemble","All tabular data as monthly time series for each country, counterparty and deal; no manual pre-selection."],["2. Select","Keep indicators statistically linked to the outcome (Fisher's exact test, p ≤ 0.05) and likely to hold in new data."],["3. Encode","History and current value of each indicator; missing data coded neutral with a flag."],["4. Train","A simple neural network (one 32-node layer, ridge penalty, early stopping) so it learns signal, not noise."],["5. Test","Each month, train on the past only and score the next month, as if live."],["6. Rank","Act on a ranked list: the riskiest or most attractive cases are reviewed first."]].map(([a,b])=>`<div class="card"><h3>${a}</h3><p style="margin:6px 0 0;font-size:14px">${b}</p></div>`).join("");
+$("#src").innerHTML=[["Macro and development","IMF, World Bank, UNCTAD, AfDB, Afreximbank, central banks","Monthly–quarterly","IMF WEO Oct 2026; debt service 2023–25"],["Markets","Bloomberg Terminal and Data License; LSEG","Daily","Not yet connected"],["Physical and trade flows","Kpler or AIS shipping; customs data","Weekly","Not yet connected"],["Private markets","PitchBook or Capital IQ; AVCA; Cambridge Associates","Quarterly","Benchmarks only"],["VBC proprietary","Mandates, loan collections, offtaker payments, FX conversion, portfolio KPIs (with consent)","Monthly, some daily","Synthetic samples"]].map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):"<b>"+esc(x)+"</b>"}</td>`).join("")}</tr>`).join("");
+$("#gov").innerHTML=["The investment committee decides; the engine informs.","Information barriers separate advisory mandates from fund decisions; client data is used only with consent and within NDAs.","Data protection under POPIA, UAE PDPL and DIFC law.","Every model is validated as if live, reviewed independently each year and logged for audit."].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join("")}
+// ---------- routing and events
+const VIEWS=["overview","originate","analyse","price","enter","monitor","exit","impact","method"];
+const RENDER={overview,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h="overview";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));RENDER[h]();window.scrollTo(0,0)}
+score();
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{STRAT=b.dataset.s;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));route()}));
+document.addEventListener("click",e=>{const r=e.target.closest("tr[data-c]");if(r){SELC=r.dataset.c;originate()}const d=e.target.closest("tr[data-d]");if(d){SELD=d.dataset.d;analyse()}const m=e.target.closest("tr[data-m]");if(m){SELM=m.dataset.m;monitor()}const g=e.target.closest("[data-go]");if(g){PD=g.dataset.go;POV={}}if(e.target.id==="wreset"){W=Object.assign({},DEFW);try{localStorage.removeItem("vbc-w")}catch(x){}score();originate()}if(e.target.id==="preset"){POV={};price()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[tabindex]"))e.target.click()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.w){W[t.dataset.w]=+t.value;t.nextElementSibling.textContent=t.value;try{localStorage.setItem("vbc-w",JSON.stringify(W))}catch(x){}score();const keep=document.activeElement;$("#ctab tbody").innerHTML="";originateTable();cdetail()}if(t.dataset.p){const v=parseFloat(t.value);if(!isNaN(v)){POV[t.dataset.p]=v;pout()}}if(["auc","exc","fxe"].includes(t.id))impact()});
+function originateTable(){const rows=[...C].sort((a,b)=>(STRAT==="equity"?b.eq-a.eq:b.cr-a.cr));$("#ctab tbody").innerHTML=rows.map((c,i)=>`<tr data-c="${esc(c.c)}" class="${c.c===SELC?"sel":""}" tabindex="0"><td>${i+1}</td><td><b>${esc(c.c)}</b></td><td class="sc">${c.cr.toFixed(2)}</td><td class="sc">${c.eq.toFixed(2)}</td><td><div class="bar" style="width:70px;display:inline-block;vertical-align:middle"><i style="width:${c.fx*100}%;background:${c.fx>.7?"var(--red)":"var(--gold)"}"></i></div> ${c.fx.toFixed(2)}</td><td>${c.flags.map(f=>`<span class="tag ${f[1]}">${esc(f[0])}</span>`).join("")}</td></tr>`).join("")}
+$("#pdeal").addEventListener("change",e=>{PD=e.target.value;POV={};price()});
+$("#xdeal").addEventListener("change",e=>{XD=e.target.value;exitv()});
+window.addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
