@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VBC Data Engine</title>
 <meta name="claude:search" content="An interactive prototype of an investment data engine for an Africa and Gulf credit and equity fund manager. Users rank 35 African and North African sovereigns, re-weight the scoring, review a sample deal pipeline, price loans and value equity stakes, check entry timing, monitor holdings for early warnings and plan exits. Navy and gold dashboard with tabs for each stage from origination to exit.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,10 +36,10 @@ nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}nav a{flex:none;color:
 <header><div class="wrap">
   <div class="top">
     <div class="brand">VUNANI BERKSHIRE <b>| CAPITAL</b><span>Data Engine · prototype</span></div>
-    <div class="seg" role="group" aria-label="Strategy"><button data-s="all" aria-pressed="true">Both funds</button><button data-s="credit" aria-pressed="false">Private Credit</button><button data-s="equity" aria-pressed="false">Strategic Equity</button></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="#digest" id="bell" class="bell" aria-label="Alerts">Alerts <b id="bellc">0</b></a><div class="seg" role="group" aria-label="Strategy"><button data-s="all" aria-pressed="true">Both funds</button><button data-s="credit" aria-pressed="false">Private Credit</button><button data-s="equity" aria-pressed="false">Strategic Equity</button></div></div>
   </div>
   <nav id="nav" aria-label="Lifecycle">
-    <a href="#overview">Overview</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
+    <a href="#overview">Overview</a><a href="#digest">Digest and alerts</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#markets">Listed markets</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
   </nav>
 </div></header>
 
@@ -51,6 +51,21 @@ section.v{display:none;padding:28px 0 48px}section.v.on{display:block}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:var(--navy);color:#fff;padding:16px;border-radius:6px}.kpi b{display:block;font-size:28px;color:var(--gold);line-height:1.1}.kpi span{font-size:12.5px;color:#C9D2E0}
 </style>
+
+<style>
+.bell{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;border:1px solid #24385E;border-radius:99px;padding:8px 14px;min-height:40px}.bell b{background:var(--red);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;line-height:20px}.bell b.z{background:#24385E}
+.strip{background:light-dark(#F8E3E2,#3A1E2A);color:light-dark(#5E1A17,#F4C7C4);font-size:14px}.strip .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}.strip a{color:inherit;font-weight:700}.strip button{border:1px solid currentColor;background:none;color:inherit;border-radius:4px;padding:6px 12px;min-height:40px}
+.per{display:flex;gap:6px;flex-wrap:wrap}.per button,.rg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 16px;border-radius:99px;min-height:44px;font-weight:600;font-size:14px}.per button[aria-pressed=true],.rg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.al{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}.al:first-child{border-top:0}.al h4{margin:0 0 4px;font-size:15px;color:light-dark(var(--navy),#fff)}.al p{margin:0;font-size:13.5px}.al .act{margin-top:6px;font-size:13.5px}.al.ack{opacity:.55}
+.al button{border:1px solid var(--line);background:none;color:var(--ink);padding:6px 12px;border-radius:4px;min-height:40px;font-size:13px;white-space:nowrap}
+@media(max-width:640px){.al{grid-template-columns:minmax(0,1fr)}}
+.sev{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}.sev.c{background:var(--red);color:#fff}.sev.h{background:light-dark(#F8E3E2,#3A1E2A);color:var(--red)}.sev.m{background:var(--cream);color:var(--dg)}.sev.i{background:var(--line);color:var(--ink)}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) 8em 13em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.rule input[type=number]{width:100%;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:40px}.rule select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:40px;width:100%}.rule input[type=checkbox]{width:22px;height:22px;accent-color:var(--navy)}
+@media(max-width:640px){.rule{grid-template-columns:auto minmax(0,1fr)}.rule>:nth-child(n+3){grid-column:2}}
+.bul{margin:8px 0 0;padding-left:1.2em;font-size:14px}.bul li{margin-bottom:6px}
+.smp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:1px}
+</style>
+<div class="strip" id="strip" hidden><div class="wrap"><span id="stript"></span><span><a href="#digest">Open the digest</a> <button id="stripx">Dismiss</button></span></div></div>
 <main>
 <section class="v" id="v-overview"><div class="wrap">
   <div class="hero">
@@ -157,6 +172,37 @@ tr.sel td{background:var(--cream)}tbody tr{cursor:pointer}
       <div id="imath" class="note" style="margin-top:14px"></div>
     </div>
   </div>
+</div></section>
+
+<section class="v" id="v-digest"><div class="wrap">
+  <h2>Digest and alerts</h2>
+  <p class="note" style="max-width:80ch">One digest a day, week, month and year: what moved, what it means for our holdings and pipeline, and what to do. Alerts fire the moment a rule is breached. In the full build they reach the team by email and WhatsApp as well as here; in this prototype they show in this page and the Alerts button.</p>
+  <div style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0">
+    <div class="per" role="group" aria-label="Digest period"><button data-per="daily" aria-pressed="true">Daily</button><button data-per="weekly" aria-pressed="false">Weekly</button><button data-per="monthly" aria-pressed="false">Monthly</button><button data-per="annual" aria-pressed="false">Annual</button></div>
+    <b id="dgdate" style="color:light-dark(var(--navy),#fff)"></b>
+  </div>
+  <div class="kpis" id="dgk"></div>
+  <div class="two" style="margin-top:20px">
+    <div class="card"><h3>Alerts</h3><div id="dgal" style="margin-top:8px"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Summary signals</h3><div id="dgsig"></div></div>
+      <div class="card"><h3>Data analysis</h3><ul class="bul" id="dgan"></ul></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>Alert rules</h3><p class="note" style="margin:6px 0 4px">Set what counts as an event. Changing a threshold updates every digest at once. Rules marked with a holding fire as Critical when the move is half as large again as the threshold.</p><div id="rules"></div></div>
+  <p class="note" style="margin-top:14px">Monthly and annual country signals use real IMF and World Bank data. Daily and weekly market moves, listed-peer moves and portfolio series are samples, marked <span class="smp">sample</span>, that show how alerts will work once market feeds are connected.</p>
+</div></section>
+
+<section class="v" id="v-markets"><div class="wrap">
+  <h2>Listed markets: every African exchange, plus Canada, Europe and correlated markets</h2>
+  <p class="note" style="max-width:85ch">Listed companies with African assets or revenue trade every day on exchanges in Africa, Toronto, London, Paris, Johannesburg and beyond. Their prices, earnings and filings move before private-market marks do. The engine maps each listed company to its countries, sectors and commodities, and uses them four ways.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:16px 0" id="muse"></div>
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:22px 0 10px"><h3>Coverage: <span id="mcount"></span></h3><div class="rg per" role="group" aria-label="Region"><button data-rg="all" aria-pressed="true">All</button><button data-rg="Africa" aria-pressed="false">Africa</button><button data-rg="Canada" aria-pressed="false">Canada</button><button data-rg="Europe" aria-pressed="false">Europe</button><button data-rg="Correlated" aria-pressed="false">Correlated markets</button></div></div>
+  <div class="scroll"><table class="stack" id="xtab"><thead><tr><th>Region</th><th>Exchange</th><th>Market</th><th>Why the engine tracks it</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin:26px 0 10px">How listed markets link to our holdings <span class="smp">sample</span></h3>
+  <div class="scroll"><table class="stack" id="ltab"><thead><tr><th>Holding</th><th>Listed peer basket</th><th>Commodity and currency drivers</th><th>Correlation, 24 months</th><th>What the engine does with it</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin:26px 0 10px">Data captured for each listed company</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Refresh</th><th>Source in the full build</th></tr></thead><tbody id="mfields"></tbody></table></div>
 </div></section>
 
 <section class="v" id="v-method"><div class="wrap">
@@ -340,12 +386,144 @@ bars("#be",[["Pro forma track record",8.9,"var(--mut)"],["Base fund model",16.28
 $("#imath").innerHTML=`Credit: screening out the riskiest ${Math.round(ex*100)}% at AUROC ${auc.toFixed(2)} removes ${Math.round(tpr*100)}% of defaults; annual loss falls from 1.25% to ${nl.toFixed(2)}% (+${cu.toFixed(2)} pts). Equity: selection +${sel.toFixed(1)} pts and entry timing +${tim.toFixed(1)} pts net. Expected loss of 1.25% is consistent with DFI data for sub-Saharan Africa (6.05% default, 78% recovery). Equity benchmark: Cambridge Associates EM PE & VC, 10-year net to June 2026. Modelled, not forecast.`}
 // ---------- method
 function method(){$("#meth").innerHTML=[["1. Assemble","All tabular data as monthly time series for each country, counterparty and deal; no manual pre-selection."],["2. Select","Keep indicators statistically linked to the outcome (Fisher's exact test, p ≤ 0.05) and likely to hold in new data."],["3. Encode","History and current value of each indicator; missing data coded neutral with a flag."],["4. Train","A simple neural network (one 32-node layer, ridge penalty, early stopping) so it learns signal, not noise."],["5. Test","Each month, train on the past only and score the next month, as if live."],["6. Rank","Act on a ranked list: the riskiest or most attractive cases are reviewed first."]].map(([a,b])=>`<div class="card"><h3>${a}</h3><p style="margin:6px 0 0;font-size:14px">${b}</p></div>`).join("");
-$("#src").innerHTML=[["Macro and development","IMF, World Bank, UNCTAD, AfDB, Afreximbank, central banks","Monthly–quarterly","IMF WEO Oct 2026; debt service 2023–25"],["Markets","Bloomberg Terminal and Data License; LSEG","Daily","Not yet connected"],["Physical and trade flows","Kpler or AIS shipping; customs data","Weekly","Not yet connected"],["Private markets","PitchBook or Capital IQ; AVCA; Cambridge Associates","Quarterly","Benchmarks only"],["VBC proprietary","Mandates, loan collections, offtaker payments, FX conversion, portfolio KPIs (with consent)","Monthly, some daily","Synthetic samples"]].map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):"<b>"+esc(x)+"</b>"}</td>`).join("")}</tr>`).join("");
+$("#src").innerHTML=[["Macro and development","IMF, World Bank, UNCTAD, AfDB, Afreximbank, central banks","Monthly–quarterly","IMF WEO Oct 2026; debt service 2023–25"],["Markets","Bloomberg Terminal and Data License; LSEG","Daily","Not yet connected"],["Listed equities","Every African exchange; TSX, TSX-V, CSE; LSE and AIM, Euronext, Xetra, SIX, Nasdaq Nordic; correlated markets (US, ASX, Gulf, India, China, Japan) and LME, CME, ICE, via Bloomberg and LSEG","Daily; intraday for alerts","Coverage map and sample signals"],["Physical and trade flows","Kpler or AIS shipping; customs data","Weekly","Not yet connected"],["Private markets","PitchBook or Capital IQ; AVCA; Cambridge Associates","Quarterly","Benchmarks only"],["VBC proprietary","Mandates, loan collections, offtaker payments, FX conversion, portfolio KPIs (with consent)","Monthly, some daily","Synthetic samples"]].map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):"<b>"+esc(x)+"</b>"}</td>`).join("")}</tr>`).join("");
 $("#gov").innerHTML=["The investment committee decides; the engine informs.","Information barriers separate advisory mandates from fund decisions; client data is used only with consent and within NDAs.","Data protection under POPIA, UAE PDPL and DIFC law.","Every model is validated as if live, reviewed independently each year and logged for audit."].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join("")}
+
+// ---------- listed markets
+const XCH=[
+["Africa","Johannesburg Stock Exchange (JSE), A2X, Cape Town Stock Exchange","South Africa","Largest African market; pan-African banks, miners, retailers, telecoms; exit route and comparables"],
+["Africa","Nigerian Exchange (NGX)","Nigeria","Banks, cement, consumer, oil and gas; naira stress shows here first"],
+["Africa","Egyptian Exchange (EGX)","Egypt","Large, liquid market; FX and debt-service stress"],
+["Africa","Casablanca Stock Exchange","Morocco","Banks, phosphates, telecoms; gateway to Francophone Africa"],
+["Africa","Bourse de Tunis (BVMT)","Tunisia","Banks and industrials; debt-service signal"],
+["Africa","Algiers Stock Exchange (SGBV)","Algeria","Small; sovereign and energy context"],
+["Africa","Libyan Stock Market","Libya","Small; energy context"],
+["Africa","Nairobi Securities Exchange (NSE)","Kenya","East African banks, telecoms, agri; shilling and Eurobond signal"],
+["Africa","Dar es Salaam Stock Exchange (DSE)","Tanzania","Banks, breweries, cement; holdings C4 and E2"],
+["Africa","Uganda Securities Exchange (USE)","Uganda","Cross-listed East African banks and utilities"],
+["Africa","Rwanda Stock Exchange (RSE)","Rwanda","Banks, cross-listings"],
+["Africa","Ethiopian Securities Exchange (ESX)","Ethiopia","New exchange; reform and birr signal"],
+["Africa","BRVM","Côte d'Ivoire, Senegal, Benin, Burkina Faso, Mali, Niger, Togo, Guinea-Bissau","Eight-country regional market; telecoms, banks, agri"],
+["Africa","Ghana Stock Exchange (GSE)","Ghana","Banks, gold, cocoa; cedi and restructuring signal"],
+["Africa","Sierra Leone Stock Exchange","Sierra Leone","Small; bank listings"],
+["Africa","Bolsa de Valores de Cabo Verde","Cabo Verde","Small; sovereign context"],
+["Africa","BVMAC","Cameroon, Gabon, Rep. Congo, Chad, CAR, Equatorial Guinea","Central African regional market; holding C1"],
+["Africa","Lusaka Securities Exchange (LuSE)","Zambia","Copper and banks; holding E4"],
+["Africa","Zimbabwe Stock Exchange (ZSE) and Victoria Falls Stock Exchange (VFEX)","Zimbabwe","VFEX trades in US$; gold and PGM context; E1 and C3"],
+["Africa","Botswana Stock Exchange","Botswana","Diamonds and banks"],
+["Africa","Namibian Stock Exchange (NSX)","Namibia","Uranium and cross-listings"],
+["Africa","Stock Exchange of Mauritius (SEM)","Mauritius","Pan-African holding companies and funds"],
+["Africa","Malawi Stock Exchange","Malawi","Highest debt-service burden in the screen"],
+["Africa","Eswatini Stock Exchange and Maseru Securities Market","Eswatini, Lesotho","Rand-linked markets"],
+["Africa","BODIVA","Angola","Bonds and new equity listings; oil and sukuk context"],
+["Africa","Bolsa de Valores de Moçambique","Mozambique","LNG context"],
+["Africa","MERJ Exchange","Seychelles","Small; cross-listings"],
+["Canada","Toronto Stock Exchange (TSX)","Canada","Miners with African assets: copper, gold, uranium, PGMs; exit buyers for mining and logistics"],
+["Canada","TSX Venture Exchange","Canada","Junior explorers in Africa; early signal for new mines and offtake"],
+["Canada","Canadian Securities Exchange (CSE) and Cboe Canada","Canada","Small-cap resource and energy names"],
+["Europe","London Stock Exchange: Main Market and AIM","UK","Largest pool of Africa-focused miners, oil and gas, banks and agri companies"],
+["Europe","Euronext: Paris, Amsterdam, Brussels, Lisbon, Dublin, Milan, Oslo","EU and Norway","French and Portuguese groups in Francophone and Lusophone Africa; fertiliser, telecoms, banks, logistics"],
+["Europe","Deutsche Börse: Xetra and Frankfurt","Germany","Industrials and renewables with African projects"],
+["Europe","SIX Swiss Exchange","Switzerland","Commodity traders' peers, cement, food and pharma"],
+["Europe","Nasdaq Nordic: Stockholm, Copenhagen, Helsinki","Nordics","Miners, renewables and equipment makers active in Africa"],
+["Europe","BME Spanish Exchanges, Wiener Börse, Warsaw (GPW), Athens","Spain, Austria, Poland, Greece","Infrastructure, banks and construction peers"],
+["Correlated","NYSE and Nasdaq","United States","Global miners, oil majors and fintech peers; US rates and risk appetite"],
+["Correlated","Australian Securities Exchange (ASX)","Australia","Large group of African gold, graphite and mineral-sands miners"],
+["Correlated","Saudi Exchange (Tadawul), Abu Dhabi (ADX), Dubai (DFM)","Saudi Arabia, UAE","Gulf strategic buyers and co-investors; exit route"],
+["Correlated","National Stock Exchange and BSE","India","Indian groups in African telecoms, autos, pharma; Japan–India–Africa corridor"],
+["Correlated","Hong Kong (HKEX), Shanghai and Shenzhen","China","Chinese miners and builders with African assets; demand for copper and cobalt"],
+["Correlated","Tokyo (JPX)","Japan","Trading houses and industrials investing in Africa"],
+["Correlated","B3 and Borsa Istanbul","Brazil, Türkiye","Agri, mining and construction groups active in Africa"],
+["Correlated","LME, CME/COMEX, ICE","Global commodity venues","Copper, cobalt, gold, Brent, gas, urea, cocoa and coffee prices behind country and deal scores"]];
+const USES=[["Valuation and comparables","Listed peer multiples set entry and exit values for equity deals, updated daily instead of quarterly."],["Early warning","A sharp fall in a listed peer, a profit warning or a widening Eurobond spread flags our holding before its own numbers do."],["Exit buyers","Listed strategics with cash, rising shares and African ambitions are ranked as buyers for each holding."],["Correlation and hedging","Measures how each holding moves with commodities, currencies and peers, so we can hedge or size positions."]];
+const LINK=[["E4 Copper concentrate logistics (Zambia)","TSX, LSE and JSE copper miners with Zambia or DRC assets; LuSE-listed copper names","LME copper; Zambian kwacha","0.71 with copper; 0.64 with peer basket","Exit-multiple range; copper-price alert; buyer list of listed miners"],["E1 100MW solar IPP (Zimbabwe)","JSE and LSE renewable IPPs; Euronext-listed developers","US$-indexed tariff; Zimbabwe gold (ZiG)","0.38 with peer basket","Exit-multiple range; listed developers as buyers"],["E3 Agri-processing and cold chain (Kenya)","NSE, JSE and LSE food and agri processors with East African revenue","Kenyan shilling; maize and dairy prices","0.55 with shilling; 0.47 with peers","Early warning from peer trading updates and the shilling"],["C2 Gold mine restart (Mali)","LSE, TSX and ASX gold producers with Mali or West African mines","Gold; CFA franc (euro peg)","0.82 with gold","Collateral and offtake health; country-risk alerts from peer filings"],["C1 Pan-African bank programme (Cameroon)","Pan-African banks on JSE, NGX, BRVM, Casablanca and LSE","Brent (CEMAC reserves); CFA franc","0.44 with Brent","Bank-sector stress alert; Eurobond spreads"]];
+const MFIELDS=[["Share price, volume, market value","Daily, intraday for alerts","Exchange feeds via Bloomberg and LSEG"],["Valuation multiples (EV/EBITDA, P/E, P/B)","Daily","Bloomberg, LSEG, Capital IQ"],["Earnings, guidance and trading updates","As released","Exchange news services, company filings"],["Corporate actions, takeovers, block trades","As released","Exchange announcements; Bloomberg M&A"],["Country, sector and commodity exposure","Quarterly","Annual reports, segment data, mine and asset registers"],["Bond and CDS spreads, ratings","Daily","Bloomberg, LSEG, rating agencies"],["Major shareholders and cash balances","Quarterly","Filings; used to rank exit buyers"],["Commodity and FX prices","Daily, intraday for alerts","LME, CME, ICE; central banks; Bloomberg"]];
+let RG="all";
+function markets(){$("#muse").innerHTML=USES.map(([a,b])=>`<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0;font-size:14px">${esc(b)}</p></div>`).join("");
+const rows=XCH.filter(r=>RG==="all"||r[0]===RG);$("#mcount").textContent=rows.length+" exchanges and venues"+(RG==="all"?"":" in this group");
+$("#xtab tbody").innerHTML=rows.map(r=>`<tr><td>${esc(r[0]==="Correlated"?"Correlated markets":r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+$("#ltab tbody").innerHTML=LINK.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):"<b>"+esc(x)+"</b>"}</td>`).join("")}</tr>`).join("");
+$("#mfields").innerHTML=MFIELDS.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):"<b>"+esc(x)+"</b>"}</td>`).join("")}</tr>`).join("")}
+document.querySelectorAll("[data-rg]").forEach(b=>b.addEventListener("click",()=>{RG=b.dataset.rg;document.querySelectorAll("[data-rg]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));markets()}));
+// ---------- digest and alerts
+const RULES=[
+{k:"fxd",l:"Currency move against the US$ in a day",u:"%",v:1.5,on:true,ch:"WhatsApp and email"},
+{k:"fxw",l:"Currency move against the US$ in a week",u:"%",v:3,on:true,ch:"Email"},
+{k:"cmd",l:"Commodity price move in a day",u:"%",v:3,on:true,ch:"WhatsApp and email"},
+{k:"cmw",l:"Commodity price move in a week",u:"%",v:5,on:true,ch:"Email"},
+{k:"peer",l:"Listed peer share move in a day",u:"%",v:8,on:true,ch:"WhatsApp and email"},
+{k:"peerw",l:"Listed peer share move in a week",u:"%",v:10,on:true,ch:"Email"},
+{k:"idx",l:"Stock-market index move in a day",u:"%",v:3,on:true,ch:"In-app"},
+{k:"bond",l:"Eurobond yield move in a day",u:"bp",v:25,on:true,ch:"WhatsApp and email"},
+{k:"ds",l:"Sovereign debt service as share of revenue",u:"%",v:30,on:true,ch:"Email"},
+{k:"fxp",l:"FX pressure score (0–1)",u:"",v:.75,on:true,ch:"Email"},
+{k:"risk",l:"Holding early-warning risk",u:"",v:.35,on:true,ch:"WhatsApp and email"}];
+try{const sv=JSON.parse(localStorage.getItem("vbc-rules")||"null");if(sv)RULES.forEach(r=>{if(sv[r.k]){r.v=sv[r.k].v;r.on=sv[r.k].on;r.ch=sv[r.k].ch}})}catch(x){}
+const RV=k=>RULES.find(r=>r.k===k);
+const EV={daily:[
+{id:"d1",r:"fxd",x:-1.9,t:"Kenyan shilling weakens 1.9% against the US$",w:"Largest one-day fall in the screen today.",on:["C5","E3"]},
+{id:"d2",r:"cmd",x:-3.4,t:"LME copper falls 3.4%",w:"China demand data came in weak.",on:["E4"]},
+{id:"d3",r:"peer",x:-11,t:"TSX-listed copper miner with Zambia and DRC mines falls 11%",w:"It cut its output guidance; the market reprices Copperbelt assets.",on:["E4"]},
+{id:"d4",r:"bond",x:38,t:"Kenya 2031 Eurobond yield up 38bp",w:"Follows the shilling move; refinancing risk rises.",on:["C5","E3"]},
+{id:"d5",r:"peer",x:-4.2,t:"JSE-listed food processor with East African revenue falls 4.2%",w:"Trading update flagged weaker margins in Kenya.",on:["E3"]},
+{id:"d6",r:"cmd",x:2.1,t:"Gold rises 2.1%",w:"Supports the gold restart and gold producer facilities.",on:["C2","C3"]},
+{id:"d7",r:"idx",x:2.6,t:"NGX All-Share index rises 2.6%",w:"Banks lead; naira steady.",on:["E5"]}],
+weekly:[
+{id:"w1",r:"fxw",x:-4.8,t:"Nigerian naira weakens 4.8% over the week",w:"Central bank cut its dollar sales.",on:["E5"]},
+{id:"w2",r:"peerw",x:12,t:"LSE and ASX gold producers with Mali mines rise 12% over the week",w:"Re-rated on the gold price and permit news.",on:["C2"]},
+{id:"w3",r:"cmw",x:-6.2,t:"Brent falls 6.2% over the week",w:"Weaker oil revenue for Angola, Cameroon and Rep. Congo.",on:["C6","C1"]},
+{id:"w4",r:"peerw",x:-10.8,t:"Euronext-listed fertiliser group falls 10.8% over the week",w:"Urea prices fell; read-across to fertiliser valuations.",on:["E2","E6"]},
+{id:"w5",r:"idx",x:-6,t:"EGX 30 index falls 6% over the week",w:"FX pressure in Egypt; no current holding.",on:[]}]};
+let PER="daily",ACK={};try{ACK=JSON.parse(localStorage.getItem("vbc-ack")||"{}")}catch(x){}
+const dealById=id=>D.find(d=>d.id===id);
+function sevOf(hits,ratio){const held=hits.some(id=>dealById(id)?.inv);if(held&&ratio>=1.5)return["Critical","c"];if(held)return["High","h"];if(hits.length)return["Medium","m"];return["Info","i"]}
+function actOf(e,held){const d=e.on.map(dealById).filter(Boolean);if(!d.length)return"Watch; no holding or pipeline deal exposed.";const ids=d.map(x=>x.id).join(", ");
+if(e.r.startsWith("fx"))return held?`Check collections and conversion on ${ids}; consider a hedge.`:`Re-run entry timing for ${ids}.`;
+if(e.r.startsWith("cm"))return e.x<0?`Re-test cash flow and covenants on ${ids} at the lower price.`:`Note upside for ${ids}; no action.`;
+if(e.r.startsWith("peer"))return e.x<0?`Update exit-multiple range and early warning for ${ids}.`:`Update comparables for ${ids}; check exit window.`;
+if(e.r==="bond")return`Review refinancing and country limit for ${ids}.`;return`Note for ${ids}.`}
+function marketAlerts(per){return EV[per].map(e=>{const r=RV(e.r);if(!r.on||Math.abs(e.x)<r.v)return null;const vis2=e.on.filter(id=>{const d=dealById(id);return d&&(STRAT==="all"||d.f===STRAT)});if(e.on.length&&!vis2.length)return null;const ratio=Math.abs(e.x)/r.v;const sv=sevOf(vis2,ratio);return{id:e.id,sev:sv,t:e.t,w:e.w,on:vis2,act:actOf(e,vis2.some(id=>dealById(id)?.inv)),smp:true}}).filter(Boolean)}
+function countryAlerts(){const out=[];const live=D.filter(vis);const ctry=[...new Set(live.map(d=>d.c))];
+const ds=RV("ds"),fp=RV("fxp");
+ctry.forEach(n=>{const c=byName(n);const on=live.filter(d=>d.c===n).map(d=>d.id);
+if(ds.on&&c.ds25!=null&&c.ds25>ds.v)out.push({id:"m-ds-"+n,sev:sevOf(on,c.ds25/ds.v),t:`${n}: external debt service at ${f1(c.ds25)}% of revenue`,w:`Above the ${ds.v}% threshold (2025, World Bank and IMF via Debt Justice).`,on,act:`Review country limit and pricing for ${on.join(", ")}.`});
+if(fp.on&&c.fx>fp.v)out.push({id:"m-fx-"+n,sev:sevOf(on,c.fx/fp.v),t:`${n}: FX pressure score ${c.fx.toFixed(2)}`,w:`Above the ${fp.v} threshold, from current account, inflation, debt service and fiscal data.`,on,act:`Hedge or stage new exposure in ${n}.`});
+if(c.flags.some(f=>f[0]==="Repricing candidate"))out.push({id:"m-rp-"+n,sev:["Medium","m"],t:`${n}: repricing candidate`,w:"Past crisis, but the credit score is now above the median: lenders may still price old risk.",on,act:`Test tighter pricing or larger tickets for ${on.join(", ")}.`})});
+const rk=RV("risk");if(rk.on)PORT.filter(p=>vis(p.d)&&p.now>rk.v).forEach(p=>out.push({id:"m-pt-"+p.d.id,sev:sevOf([p.d.id],p.now/rk.v),t:`${p.d.id} ${p.d.n}: early-warning risk ${(p.now*100).toFixed(0)}%`,w:`${p.la} is moving against plan; first flagged ${mlabels[p.flagAt]||"this month"}.`,on:[p.d.id],act:p.act,smp:true}));
+return out}
+const SEVR={Critical:0,High:1,Medium:2,Info:3};
+function alertsFor(per){let a=per==="daily"?marketAlerts("daily"):per==="weekly"?[...marketAlerts("weekly"),...marketAlerts("daily")]:per==="monthly"?countryAlerts():[];
+if(per==="annual"){a=countryAlerts().filter(x=>x.sev[0]!=="Medium");a.push({id:"y-val",sev:["Info","i"],t:"Annual model validation due",w:"Independent review of the country, deal and early-warning models against this year's outcomes.",on:[],act:"Commission the independent model review before the year-end committee."})}
+return a.sort((x,y)=>SEVR[x.sev[0]]-SEVR[y.sev[0]])}
+function allOpen(){const seen={};return["daily","weekly","monthly"].flatMap(alertsFor).filter(a=>{if(seen[a.id]||ACK[a.id])return false;seen[a.id]=1;return a.sev[0]==="Critical"||a.sev[0]==="High"})}
+function bell(){const o=allOpen();const b=$("#bellc");b.textContent=o.length;b.classList.toggle("z",!o.length);$("#bell").setAttribute("aria-label",o.length+" open alerts");
+const crit=o.filter(a=>a.sev[0]==="Critical");let dis=false;try{dis=sessionStorage.getItem("vbc-strip")==="1"}catch(x){}
+$("#strip").hidden=!crit.length||dis||location.hash==="#digest";if(crit.length)$("#stript").innerHTML=`<b>${crit.length} critical alert${crit.length>1?"s":""} on holdings:</b> ${esc(crit[0].t)}${crit.length>1?" and more":""}.`}
+const PLAB={daily:"Daily digest · Wednesday 16 December 2026",weekly:"Weekly digest · week to 16 December 2026",monthly:"Monthly digest · December 2026",annual:"Annual digest · 2026"};
+function digest(){$("#dgdate").textContent=PLAB[PER];const a=alertsFor(PER);const cnt=s=>a.filter(x=>x.sev[0]===s).length;
+const hold=new Set(a.flatMap(x=>x.on).filter(id=>dealById(id)?.inv));
+$("#dgk").innerHTML=[[cnt("Critical"),"critical alerts"],[cnt("High"),"high alerts"],[hold.size,"holdings affected"],[PER==="daily"||PER==="weekly"?XCH.length:C.length,PER==="daily"||PER==="weekly"?"exchanges and venues watched":"countries re-scored"]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
+$("#dgal").innerHTML=a.length?a.map(x=>`<div class="al ${ACK[x.id]?"ack":""}"><div><span class="sev ${x.sev[1]}">${x.sev[0]}</span></div><div><h4>${esc(x.t)}${x.smp?'<span class="smp">sample</span>':""}</h4><p>${esc(x.w)}</p>${x.on.length?`<p class="note" style="margin-top:4px">Affects: ${x.on.map(id=>esc(id+" "+dealById(id).n)).join("; ")}</p>`:""}<p class="act"><b>Action:</b> ${esc(x.act)}</p></div><div><button data-ack="${x.id}" aria-pressed="${ACK[x.id]?"true":"false"}">${ACK[x.id]?"Acknowledged":"Acknowledge"}</button></div></div>`).join(""):`<p class="note">No alerts at the current thresholds.</p>`;
+const top=[...C].sort((x,y)=>y.cr-x.cr),fxs=[...C].sort((x,y)=>y.fx-x.fx);const sig={
+daily:[["Currencies","Kenyan shilling −1.9%; naira steady; rand +0.4%",1],["Commodities","Copper −3.4%; gold +2.1%; Brent −0.8%",1],["Listed peers","Copperbelt miners lower on TSX and LSE; Gulf indices flat",1],["Rates","Kenya Eurobond +38bp; US 10-year −4bp",1]],
+weekly:[["Currencies","Naira −4.8%; shilling −2.6%; cedi +0.9%",1],["Commodities","Brent −6.2%; urea −5%; copper −2.9%; gold +3.4%",1],["Listed peers","Mali gold producers +12%; fertiliser groups −10.8%",1],["Indices","EGX 30 −6%; JSE All Share +1.1%; NGX +3.4%",1]],
+monthly:[["Top credit scores",top.slice(0,5).map(c=>c.c).join(", ")],["Weakest credit scores",top.slice(-5).reverse().map(c=>c.c).join(", ")],["Highest FX pressure",fxs.slice(0,5).map(c=>c.c).join(", ")],["Repricing candidates",C.filter(c=>c.flags.some(f=>f[0]==="Repricing candidate")).map(c=>c.c).join(", ")]],
+annual:[["Countries scored",C.length+" monthly, 12 times"],["Holdings flagged early",PORT.filter(p=>p.status!=="On track").map(p=>p.d.id).join(", ")+", months before covenant tests",1],["Modelled net IRR effect","Credit +0.4–0.6 pts; equity +1.5–3 pts"],["Next year","Connect Bloomberg and LSEG; add listed-peer and shipping data; independent model review"]]}[PER];
+$("#dgsig").innerHTML=sig.map(([k,v,sm])=>`<div style="border-top:1px solid var(--line);padding:9px 0;font-size:14px"><b style="display:block;font-size:12.5px;color:var(--dg)">${esc(k)}${sm?'<span class="smp">sample</span>':""}</b>${esc(v)}</div>`).join("");
+const an={daily:["Three of today's moves point at the same place: Kenya. The shilling, the 2031 Eurobond and a listed food peer all weakened, and two holdings (C5, E3) earn mostly in shillings.","Copper's fall and an 11% drop in a Copperbelt miner on the TSX lower the exit-multiple range for E4 by about 0.3x on the listed-peer read-across; the holding earns 90% in US$, so FX is not the issue.","Gold's rise improves collateral cover on C2 and C3; no action."],
+weekly:["The week's largest move for the pipeline is the naira: E5 earns 90% in naira, so the entry-timing view moves towards staging the investment.","Fertiliser valuations fell on lower urea prices; E2 and E6 entry prices should be re-tested before committee.","Oil fell 6%: C1's borrower sits in the CEMAC zone, where reserves depend on oil; C6 is a sovereign oil exporter."],
+monthly:[`${C.length} countries were re-scored on the latest IMF and World Bank data. ${top[0].c}, ${top[1].c} and ${top[2].c} lead for credit; ${fxs[0].c}, ${fxs[1].c} and ${fxs[2].c} carry the highest FX pressure.`,(n=>`${n} ${n===1?"country where we hold or are pursuing deals spends":"countries where we hold or are pursuing deals spend"} more than ${RV("ds").v}% of revenue on external debt service.`)(countryAlerts().filter(x=>x.id.startsWith("m-ds")).length),`${PORT.filter(p=>p.status!=="On track"&&vis(p.d)).length} holdings are on watch or need action; each has a named next step.`],
+annual:["The engine's first full year: every country re-scored monthly, every deal scored before committee, and two holdings flagged months before covenant tests.","Listed-market data from every African exchange, Toronto, London, Europe and correlated markets becomes a daily input next year, alongside Bloomberg and LSEG.","The models are re-trained each month and reviewed independently once a year; the committee decides, the engine informs."]}[PER];
+$("#dgan").innerHTML=an.map(t=>`<li>${esc(t)}</li>`).join("");
+$("#rules").innerHTML=RULES.map(r=>`<div class="rule"><input type="checkbox" data-ron="${r.k}" ${r.on?"checked":""} aria-label="Turn on: ${esc(r.l)}"><span>${esc(r.l)}</span><label style="display:flex;align-items:center;gap:4px"><input type="number" step="${r.u==="bp"?5:r.u?0.5:0.05}" data-rv="${r.k}" value="${r.v}" aria-label="Threshold: ${esc(r.l)}"><span class="note">${esc(r.u)}</span></label><select data-rch="${r.k}" aria-label="Send by: ${esc(r.l)}">${["In-app","Email","WhatsApp and email"].map(o=>`<option ${o===r.ch?"selected":""}>${o}</option>`).join("")}</select></div>`).join("");bell()}
+function saveRules(){try{localStorage.setItem("vbc-rules",JSON.stringify(Object.fromEntries(RULES.map(r=>[r.k,{v:r.v,on:r.on,ch:r.ch}]))))}catch(x){}}
+document.querySelectorAll("[data-per]").forEach(b=>b.addEventListener("click",()=>{PER=b.dataset.per;document.querySelectorAll("[data-per]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));digest()}));
+document.addEventListener("click",e=>{const k=e.target.closest("[data-ack]");if(k){const id=k.dataset.ack;ACK[id]=!ACK[id];if(!ACK[id])delete ACK[id];try{localStorage.setItem("vbc-ack",JSON.stringify(ACK))}catch(x){}digest()}if(e.target.id==="stripx"){try{sessionStorage.setItem("vbc-strip","1")}catch(x){}$("#strip").hidden=true}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ron){RV(t.dataset.ron).on=t.checked;saveRules();digest()}if(t.dataset.rch){RV(t.dataset.rch).ch=t.value;saveRules()}if(t.dataset.rv){const v=parseFloat(t.value);if(!isNaN(v)&&v>0){RV(t.dataset.rv).v=v;saveRules();digest()}}});
 // ---------- routing and events
-const VIEWS=["overview","originate","analyse","price","enter","monitor","exit","impact","method"];
-const RENDER={overview,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
-function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h="overview";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));RENDER[h]();window.scrollTo(0,0)}
+const VIEWS=["overview","digest","markets","originate","analyse","price","enter","monitor","exit","impact","method"];
+const RENDER={overview,digest,markets,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h="overview";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));RENDER[h]();bell();window.scrollTo(0,0)}
 score();
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{STRAT=b.dataset.s;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));route()}));
 document.addEventListener("click",e=>{const r=e.target.closest("tr[data-c]");if(r){SELC=r.dataset.c;originate()}const d=e.target.closest("tr[data-d]");if(d){SELD=d.dataset.d;analyse()}const m=e.target.closest("tr[data-m]");if(m){SELM=m.dataset.m;monitor()}const g=e.target.closest("[data-go]");if(g){PD=g.dataset.go;POV={}}if(e.target.id==="wreset"){W=Object.assign({},DEFW);try{localStorage.removeItem("vbc-w")}catch(x){}score();originate()}if(e.target.id==="preset"){POV={};price()}});
