@@ -38,7 +38,7 @@ nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}nav a{flex:none;color:
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="#digest" id="bell" class="bell" aria-label="Alerts">Alerts <b id="bellc">0</b></a><div class="seg" role="group" aria-label="Strategy"><button data-s="all" aria-pressed="true">Both funds</button><button data-s="credit" aria-pressed="false">Private Credit</button><button data-s="equity" aria-pressed="false">Strategic Equity</button></div></div>
   </div>
   <nav id="nav" aria-label="Lifecycle">
-    <a href="#overview">Overview</a><a href="#digest">Digest and alerts</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#markets">Listed markets</a><a href="#cycle">Sovereign cycle</a><a href="#episodes">Back-test</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
+    <a href="#overview">Overview</a><a href="#digest">Digest and alerts</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#markets">Listed markets</a><a href="#fxuplift">FX uplift</a><a href="#cycle">Sovereign cycle</a><a href="#episodes">Back-test</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
   </nav>
 </div></header>
 
@@ -212,6 +212,31 @@ tr.sel td{background:var(--cream)}tbody tr{cursor:pointer}
 tr.hl td{background:var(--cream)}
 .btr{display:grid;grid-template-columns:11em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:13.5px;padding:4px 0}.btb{background:var(--mist);height:16px;border-radius:3px}.btb i{display:block;height:100%;background:var(--gold);border-radius:3px}.btr b{text-align:right}
 </style>
+<style>
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;counter-reset:lp}@media(max-width:800px){.loop{grid-template-columns:minmax(0,1fr)}}
+.loop div{background:var(--navy);color:#fff;border-radius:6px;padding:12px 14px;position:relative;font-size:13px}.loop div b{display:block;color:var(--gold);font-size:14px;margin-bottom:4px}
+.loop div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:40%;color:var(--gold);font-weight:700}@media(max-width:800px){.loop div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px}}
+.fxgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.fxgrid{grid-template-columns:minmax(0,1fr)}}
+.fxin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.fxin label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}.fxin span{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:12.5px}.fxin input{width:100%;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:40px}
+.fxout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}@media(max-width:600px){.fxout{grid-template-columns:repeat(2,minmax(0,1fr))}}.fxout div{background:var(--navy);color:#fff;border-radius:6px;padding:10px}.fxout b{display:block;color:var(--gold);font-size:19px}.fxout span{font-size:11.5px;color:#C9D2E0}
+tr.sel td{background:var(--cream)}#fxmat svg{width:100%;height:auto;display:block}
+</style>
+<section class="v" id="v-fxuplift"><div class="wrap">
+  <h2>FX uplift: the sovereigns and projects that gain most from the cycle</h2>
+  <p class="note" style="max-width:88ch">VBC invests in infrastructure, energy and mining that earn or save hard currency. That lifts a country's export earnings and GDP, which raises its capacity to repay the private debt we provide and to borrow for the next project. The engine scores every project on how much it adds to that cycle, then ranks it against the country's stage in the sovereign cycle.</p>
+  <div class="loop" style="margin:16px 0 22px"><div><b>1 Invest</b>Infrastructure, energy and mining, financed by both funds</div><div><b>2 Earn hard currency</b>Exports rise and imports are replaced</div><div><b>3 Grow</b>GDP, taxes and royalties increase</div><div><b>4 Carry more debt</b>Debt service falls as a share of revenue</div><div><b>5 Repay and reinvest</b>VBC is repaid in hard currency and finances the next project</div></div>
+  <div class="fxgrid">
+    <div class="card"><h3 style="margin-bottom:6px">Where to act first</h3><div id="fxmat"></div><p class="note" style="margin:6px 0 0">Dot colour is the country's cycle stage. Click a dot or a row to open the project.</p></div>
+    <div class="card" id="fxdet"></div>
+  </div>
+  <h3 style="margin:24px 0 10px">Ranking <span class="smp">sample projects</span></h3>
+  <div class="scroll"><table class="stack" id="fxtab"><thead><tr><th>#</th><th>Project</th><th>Net FX a year</th><th>FX cover of its debt</th><th>Share of country's external debt service</th><th>Added debt capacity</th><th>FX uplift score</th><th>Cycle stage</th><th>Priority</th></tr></thead><tbody></tbody></table></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:18px">
+    <div class="card"><h3>How the score works</h3><ul class="bul"><li><b>Net FX</b> = exports + imports replaced − imported costs, a year.</li><li><b>FX cover</b> = net FX ÷ the project's hard-currency debt service. Below 1.0x the project fails: it cannot earn the dollars to repay.</li><li><b>Sovereign share</b> = net FX ÷ the country's external public debt service.</li><li><b>Added debt capacity</b> = the extra debt the government can carry at its current debt-service-to-revenue ratio, from the project taxes and royalties (8%, 10-year loan).</li><li><b>Score</b> = 40% FX cover (full marks at 3x) + 40% sovereign share (full marks at 25%) + 20% added government revenue (full marks at 1%).</li><li><b>Priority</b> = score × stage factor for the fund (Break 0.1–0.2; Recovery 1.0).</li></ul></div>
+    <div class="card"><h3>What is real and what is sample</h3><ul class="bul"><li>Cycle stages and debt service as a share of revenue are real (December 2026 checks; World Bank and IMF via Debt Justice).</li><li>Projects are anonymised samples with illustrative figures, and government revenue is a round illustrative number. Edit any input to test a deal.</li><li>In the full build, project figures come from the deal model and country figures from the IMF and World Bank.</li></ul></div>
+  </div>
+</div></section>
+
 <section class="v" id="v-cycle"><div class="wrap">
   <h2>Sovereign cycle: where each country is, and what each fund should do</h2>
   <p class="note" style="max-width:88ch">Sovereign crises follow the same six stages. The money is made by entering at the right stage and leaving at the right stage, not by predicting the crisis. The engine places every country in a stage each day, sets an action for each fund, and finds the three closest past cases. Countries in bold outline have been checked against December 2026 news; dashed ones are staged by the model alone.</p>
@@ -655,9 +680,48 @@ out.push({id:`cy-${s}-${k.c}`,sev:s==="pre"&&on.length?sevOf(on,k.sig[s]/r.v):on
 const g=RV("cy_glob");if(g&&g.on&&.55>=g.v)out.push({id:"cy-glob",sev:["Medium","m"],t:"Global leverage and funding stress: watch (0.55)",w:"Hedge funds hold an estimated US$830bn of Treasuries in the cash-futures basis trade (Federal Reserve note, Jun 2026). An unwind, as in 1998, would hit frontier Eurobonds first.",on:[],act:"Check repo, swap-spread and volatility levels daily once Bloomberg is connected; no new Eurobond risk if it turns red.",smp:true});
 return out}
 
+// ---------- FX uplift: which sovereigns and projects gain most from the cycle
+const FXP=[
+{id:"P1",n:"Gas-to-fertiliser plant",c:"Tanzania",f:"both",sec:"Energy",capex:1500,debt:900,exp:380,sub:220,imp:120,ds:140,tax:90,rev:11000},
+{id:"P2",n:"Copper logistics and mine power",c:"Zambia",f:"both",sec:"Infrastructure",capex:400,debt:250,exp:110,sub:0,imp:25,ds:40,tax:15,rev:6500},
+{id:"P3",n:"100MW solar PV",c:"Zimbabwe",f:"both",sec:"Energy",capex:110,debt:75,exp:0,sub:28,imp:3,ds:11,tax:2,rev:6000,dsr:10},
+{id:"P4",n:"Gold mine restart",c:"Mali",f:"credit",sec:"Mining",capex:120,debt:80,exp:210,sub:0,imp:95,ds:30,tax:30,rev:4000},
+{id:"P5",n:"Toll road, revenue-backed",c:"Kenya",f:"credit",sec:"Infrastructure",capex:300,debt:200,exp:0,sub:0,imp:5,ds:35,tax:10,rev:20000},
+{id:"P6",n:"Gas supply and power for mines",c:"Mozambique",f:"both",sec:"Energy",capex:600,debt:400,exp:300,sub:40,imp:90,ds:70,tax:45,rev:6000},
+{id:"P7",n:"Copper-cobalt processing",c:"DR Congo",f:"equity",sec:"Mining",capex:350,debt:200,exp:240,sub:0,imp:70,ds:35,tax:40,rev:7000},
+{id:"P8",n:"Port and rail corridor upgrade",c:"Ghana",f:"both",sec:"Infrastructure",capex:500,debt:300,exp:90,sub:0,imp:15,ds:45,tax:20,rev:16000}];
+const STMUL={credit:[0,1,.7,.2,.8,1,.8],equity:[0,1,.5,.1,.6,1,.9]};
+const cyOf=n=>CY.find(k=>k.c===n);
+function fxCalc(p){const c=byName(p.c);const k=cyOf(p.c);const dsr=(p.dsr!=null?p.dsr:(c&&c.ds25!=null?c.ds25:15));
+const nfx=p.exp+p.sub-p.imp;const cover=nfx/p.ds;const sdsUS=dsr/100*p.rev;const share=nfx/sdsUS;const ann=.08/(1-Math.pow(1.08,-10));const dcap=dsr/100*p.tax/ann;const fis=p.tax/p.rev;
+const s1=Math.max(0,Math.min(1,cover/3)),s2=Math.max(0,Math.min(1,share/.25)),s3=Math.max(0,Math.min(1,fis/.01));
+const score=Math.round(100*(.4*s1+.4*s2+.2*s3));const st=k?k.st:1;
+const fund=STRAT==="all"?(p.f==="equity"?"equity":"credit"):STRAT;const mult=STMUL[fund][st];const pri=Math.round(score*mult);
+let verdict;if(cover<1)verdict=["Fails the FX test","No hard-currency debt: it cannot earn the dollars to repay"];else if(score>=50&&mult>=.8)verdict=["Best now","High FX uplift and the cycle supports entry"];else if(score>=50)verdict=["Strong project, wait for the cycle",`${CSTG[st]} stage: stage or wait`];else if(mult>=.8)verdict=["Enter on terms","Entry is open but the FX uplift is modest; price for it"];else verdict=["Low priority","Weak uplift and an unfavourable stage"];
+return{nfx,cover,sdsUS,share,dsr,dcap,fis,score,st,mult,pri,verdict}}
+let FXSEL="P1";
+function fxuplift(){const vis2=FXP.filter(p=>STRAT==="all"||p.f===STRAT||p.f==="both");const rows=vis2.map(p=>({p,r:fxCalc(p)})).sort((a,b)=>b.r.pri-a.r.pri);
+if(!vis2.find(p=>p.id===FXSEL))FXSEL=rows[0]?.p.id;
+$("#fxtab tbody").innerHTML=rows.map(({p,r},i)=>`<tr data-fx="${p.id}" tabindex="0" class="${p.id===FXSEL?"sel":""}" style="cursor:pointer"><td data-l="Rank"><b>${i+1}</b></td><td data-l="Project"><b>${esc(p.n)}</b><div class="note">${esc(p.c)} · ${esc(p.sec)}</div></td><td data-l="Net FX a year">US$${Math.round(r.nfx)}m</td><td data-l="FX cover of its debt">${r.cover.toFixed(1)}x</td><td data-l="Share of country's external debt service">${(r.share*100).toFixed(0)}%</td><td data-l="Added debt capacity">US$${Math.round(r.dcap)}m<div class="note">${(r.fis*100).toFixed(1)}% more revenue</div></td><td data-l="FX uplift score"><b>${r.score}</b></td><td data-l="Cycle stage"><span class="stg" style="background:${STC[r.st]}">${r.st}</span> ${CSTG[r.st]}</td><td data-l="Priority"><b>${r.pri}</b><div class="note">${esc(r.verdict[0])}</div></td></tr>`).join("");
+// matrix
+const W0=560,H0=330,px=v=>50+v*(W0-70),py=v=>H0-40-v*(H0-70);
+let svg=`<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="FX uplift against cycle entry"><rect x="${px(0)}" y="${py(1)}" width="${px(1)-px(0)}" height="${py(0)-py(1)}" fill="none" stroke="var(--line)"/>`;
+svg+=`<line x1="${px(.75)}" x2="${px(.75)}" y1="${py(0)}" y2="${py(1)}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${px(0)}" x2="${px(1)}" y1="${py(.5)}" y2="${py(.5)}" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+[["Best now",.88,.95],["Strong project, wait",.12,.95],["Enter on terms",.88,.06],["Low priority",.12,.06]].forEach(([t,x,y])=>svg+=`<text x="${px(x)}" y="${py(y)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mut)">${t}</text>`);
+svg+=`<text x="${px(.5)}" y="${H0-8}" text-anchor="middle" font-size="11" fill="var(--mut)">Cycle supports entry →</text><text x="14" y="${py(.5)}" font-size="11" fill="var(--mut)" transform="rotate(-90 14 ${py(.5)})" text-anchor="middle">FX uplift score →</text>`;
+const placed=[];rows.forEach(({p,r})=>{let x=px(Math.min(1,r.mult)*.95+.02),y=py(Math.min(r.score/100,.88));let hit=0;while(placed.some(q=>Math.abs(q[0]-x)<16&&Math.abs(q[1]-y)<16)){y+=17;hit++}placed.push([x,y]);const lx=x+11,an="start";svg+=`<g data-fx="${p.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${p.id===FXSEL?9:7}" fill="${STC[r.st]}" stroke="#fff" stroke-width="2"/><text text-anchor="${an}" x="${lx}" y="${y+4}" font-size="11" font-weight="600" fill="var(--ink)">${p.id}</text></g>`});
+$("#fxmat").innerHTML=svg+"</svg>";
+const p=FXP.find(x=>x.id===FXSEL);if(!p)return;const r=fxCalc(p);
+$("#fxdet").innerHTML=`<h3>${esc(p.id+" "+p.n)} <span class="smp">sample</span></h3><p class="note" style="margin:4px 0 10px">${esc(p.c)} · ${esc(p.sec)} · ${p.f==="both"?"credit and equity":p.f==="credit"?"credit":"equity"}</p>
+<div class="fxin">${[["capex","Capex"],["debt","Debt"],["exp","Exports a year"],["sub","Imports replaced a year"],["imp","Imported costs a year"],["ds","Hard-currency debt service a year"],["tax","Taxes and royalties a year"],["rev","Government revenue"]].map(([k,l])=>`<label>${l}<span><input type="number" data-fxi="${k}" value="${p[k]}" step="5"> US$m</span></label>`).join("")}</div>
+<div class="fxout"><div><b>US$${Math.round(r.nfx)}m</b><span>net FX a year</span></div><div><b>${r.cover.toFixed(1)}x</b><span>covers its own debt</span></div><div><b>${(r.share*100).toFixed(0)}%</b><span>of the country's external debt service</span></div><div><b>US$${Math.round(r.dcap)}m</b><span>more debt the country can carry at the current ratio</span></div></div>
+<p style="margin:12px 0 0"><span class="sev ${r.verdict[0]==="Best now"?"i":r.verdict[0].startsWith("Fails")?"c":"m"}">${esc(r.verdict[0])}</span> ${esc(r.verdict[1])}. Score ${r.score} × stage factor ${r.mult.toFixed(1)} = priority ${r.pri}.</p>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-fx]");if(t){FXSEL=t.dataset.fx;fxuplift()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.fxi){const v=parseFloat(t.value);const p=FXP.find(x=>x.id===FXSEL);if(p&&!isNaN(v)&&v>=0){p[t.dataset.fxi]=v;const keep=t.dataset.fxi;fxuplift();const n=document.querySelector(`[data-fxi="${keep}"]`);if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(x){}}}}});
+
 // ---------- routing and events
-const VIEWS=["overview","digest","markets","cycle","episodes","originate","analyse","price","enter","monitor","exit","impact","method"];
-const RENDER={overview,digest,markets,cycle,episodes,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
+const VIEWS=["overview","digest","markets","fxuplift","cycle","episodes","originate","analyse","price","enter","monitor","exit","impact","method"];
+const RENDER={overview,digest,markets,fxuplift,cycle,episodes,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h="overview";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));RENDER[h]();bell();window.scrollTo(0,0)}
 score();
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{STRAT=b.dataset.s;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));route()}));
