@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VBC Data Engine</title>
 <meta name="claude:search" content="An interactive prototype of an investment data engine for an Africa and Gulf credit and equity fund manager. Users rank 35 African and North African sovereigns, re-weight the scoring, review a sample deal pipeline, price loans and value equity stakes, check entry timing, monitor holdings for early warnings and plan exits. Navy and gold dashboard with tabs for each stage from origination to exit.">
@@ -39,7 +38,7 @@ nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}nav a{flex:none;color:
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="#digest" id="bell" class="bell" aria-label="Alerts">Alerts <b id="bellc">0</b></a><div class="seg" role="group" aria-label="Strategy"><button data-s="all" aria-pressed="true">Both funds</button><button data-s="credit" aria-pressed="false">Private Credit</button><button data-s="equity" aria-pressed="false">Strategic Equity</button></div></div>
   </div>
   <nav id="nav" aria-label="Lifecycle">
-    <a href="#overview">Overview</a><a href="#digest">Digest and alerts</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#markets">Listed markets</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
+    <a href="#overview">Overview</a><a href="#digest">Digest and alerts</a><a href="#originate"><i>1</i>Originate</a><a href="#analyse"><i>2</i>Analyse</a><a href="#price"><i>3</i>Value and price</a><a href="#enter"><i>4</i>Enter</a><a href="#monitor"><i>5</i>Create value</a><a href="#exit"><i>6</i>Exit</a><a href="#markets">Listed markets</a><a href="#cycle">Sovereign cycle</a><a href="#episodes">Back-test</a><a href="#impact">Fund impact</a><a href="#method">Method</a>
   </nav>
 </div></header>
 
@@ -203,6 +202,41 @@ tr.sel td{background:var(--cream)}tbody tr{cursor:pointer}
   <div class="scroll"><table class="stack" id="ltab"><thead><tr><th>Holding</th><th>Listed peer basket</th><th>Commodity and currency drivers</th><th>Correlation, 24 months</th><th>What the engine does with it</th></tr></thead><tbody></tbody></table></div>
   <h3 style="margin:26px 0 10px">Data captured for each listed company</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Refresh</th><th>Source in the full build</th></tr></thead><tbody id="mfields"></tbody></table></div>
+</div></section>
+
+<style>
+.stg{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:700}
+.cymap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}@media(max-width:900px){.cymap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cycol{background:var(--mist);border-top:5px solid;border-radius:6px;padding:12px;min-height:140px}.cycol>b{display:block;color:light-dark(var(--navy),#fff);font-size:14px}.cycol>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{font-size:12.5px;text-decoration:none;color:var(--ink);border:1px dashed var(--mut);border-radius:99px;padding:3px 9px;min-height:28px;display:inline-flex;align-items:center}.chip.v{border:1px solid var(--navy);background:var(--bg);font-weight:600}
+tr.hl td{background:var(--cream)}
+.btr{display:grid;grid-template-columns:11em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:13.5px;padding:4px 0}.btb{background:var(--mist);height:16px;border-radius:3px}.btb i{display:block;height:100%;background:var(--gold);border-radius:3px}.btr b{text-align:right}
+</style>
+<section class="v" id="v-cycle"><div class="wrap">
+  <h2>Sovereign cycle: where each country is, and what each fund should do</h2>
+  <p class="note" style="max-width:88ch">Sovereign crises follow the same six stages. The money is made by entering at the right stage and leaving at the right stage, not by predicting the crisis. The engine places every country in a stage each day, sets an action for each fund, and finds the three closest past cases. Countries in bold outline have been checked against December 2026 news; dashed ones are staged by the model alone.</p>
+  <div class="scroll" style="margin:14px 0"><table class="stack"><thead><tr><th>Stage</th><th>Private credit</th><th>Strategic equity</th></tr></thead><tbody id="cyleg"></tbody></table></div>
+  <div class="cymap" id="cymap"></div>
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 10px"><h3 id="cycnt"></h3><div class="per" role="group" aria-label="Filter"><button data-cyf="all" aria-pressed="true">All</button><button data-cyf="ver" aria-pressed="false">Checked</button><button data-cyf="2" aria-pressed="false">Stress</button><button data-cyf="3" aria-pressed="false">Break</button><button data-cyf="4" aria-pressed="false">Restructuring</button><button data-cyf="5" aria-pressed="false">Recovery</button></div></div>
+  <div class="scroll"><table class="stack" id="cytab"><thead><tr><th>Country</th><th>Stage</th><th>Evidence</th><th>Private credit</th><th>Strategic equity</th><th>Closest past cases</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:12px">Closest past cases match on stage, exchange-rate regime, parallel-market premium, IMF status and main export, weighted 3 : 2 : 2 : 1.5 : 1. They are a guide to what usually happens next, not a forecast. Model-only stages use debt service above 30% of revenue, or a fiscal deficit above 5% of GDP with inflation above 10%, as the stress line, and a past debt crisis in the data as recovery.</p>
+</div></section>
+
+<section class="v" id="v-episodes"><div class="wrap">
+  <h2>Episodes and back-test: what the signals would have saved</h2>
+  <p class="note" style="max-width:88ch">The first test is simple and uses only official exchange rates. In every African currency break below, the warning signs (a defended rate far from the street rate, falling reserves, IMF talks) were public before the break. A local-currency equity investment made at the old rate lost this share of its US$ value on the currency move alone, before any change in the business.</p>
+  <div class="kpis" id="btk" style="margin:16px 0"></div>
+  <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:8px">US$ value lost by entering before the break</h3><div id="btbars"></div><p class="note" style="margin:8px 0 0">Currency move only, official rates. Ethiopia is shown twice: on float day and two years on.</p></div>
+  <div class="scroll"><table class="stack" id="bttab"><thead><tr><th>Episode</th><th>Signal before the break</th><th>Rate before</th><th>Rate after</th><th>US$ value of 100</th><th>Loss avoided</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin:26px 0 10px">Credit: entering after the turn</h3>
+  <p class="note" style="max-width:88ch;margin-bottom:10px">For credit, the signal is the turn: an agreement in principle, an IMF board approval or an election that changes policy. Bond prices below are market prices, not fund returns, and exclude coupons.</p>
+  <div class="scroll"><table class="stack" id="rctab"><thead><tr><th>Bond</th><th>Signal</th><th>Entry</th><th>Later</th><th>Price move</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:26px 0 10px"><h3>Episode library: <span id="epcnt"></span></h3><div class="per" role="group" aria-label="Type"><button data-epf="all" aria-pressed="true">All</button><button data-epf="fx" aria-pressed="false">Peg breaks</button><button data-epf="rec" aria-pressed="false">Recovery</button><button data-epf="lev" aria-pressed="false">Leverage</button><button data-epf="hold" aria-pressed="false">Holdouts</button></div></div>
+  <div class="scroll"><table class="stack" id="eptab"><thead><tr><th>Case</th><th>Who</th><th>Market</th><th>Years</th><th>Type</th><th>As reported</th><th>How the engine uses it</th></tr></thead><tbody></tbody></table></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:18px">
+    <div class="card"><h3>Rules for reading the library</h3><ul class="bul"><li>Never add the money columns together: cases overlap and mix profit, awards and notional.</li><li>An award or settlement is not profit; notional is not capital invested.</li><li>No IRR without dated cash flows.</li><li>Whole-fund returns say nothing about a single trade.</li></ul></div>
+    <div class="card"><h3>What we take, and what we do not</h3><ul class="bul"><li>We take the timing: when to wait, when to enter, when to leave.</li><li>We do not litigate against sovereigns or buy holdout claims.</li><li>No leverage or options inside the LP funds; hedges only at fund level.</li><li>No new return claims until the full back-test runs on Bloomberg price history.</li></ul></div>
+  </div>
 </div></section>
 
 <section class="v" id="v-method"><div class="wrap">
@@ -457,7 +491,13 @@ const RULES=[
 {k:"bond",l:"Eurobond yield move in a day",u:"bp",v:25,on:true,ch:"WhatsApp and email"},
 {k:"ds",l:"Sovereign debt service as share of revenue",u:"%",v:30,on:true,ch:"Email"},
 {k:"fxp",l:"FX pressure score (0–1)",u:"",v:.75,on:true,ch:"Email"},
-{k:"risk",l:"Holding early-warning risk",u:"",v:.35,on:true,ch:"WhatsApp and email"}];
+{k:"risk",l:"Holding early-warning risk",u:"",v:.35,on:true,ch:"WhatsApp and email"},
+{k:"cy_pre",l:"Cycle: pre-break warning strength (0–1)",u:"",v:.7,on:true,ch:"WhatsApp and email"},
+{k:"cy_stab",l:"Cycle: stabilisation signal strength (0–1)",u:"",v:.5,on:true,ch:"Email"},
+{k:"cy_rwo",l:"Cycle: recovery window open (0–1)",u:"",v:.6,on:true,ch:"WhatsApp and email"},
+{k:"cy_spr",l:"Cycle: spreads still pricing old risk (0–1)",u:"",v:.6,on:true,ch:"Email"},
+{k:"cy_exw",l:"Cycle: exit window open (0–1)",u:"",v:.5,on:true,ch:"Email"},
+{k:"cy_glob",l:"Global leverage and funding stress (0–1)",u:"",v:.5,on:true,ch:"Email"}];
 try{const sv=JSON.parse(localStorage.getItem("vbc-rules")||"null");if(sv)RULES.forEach(r=>{if(sv[r.k]){r.v=sv[r.k].v;r.on=sv[r.k].on;r.ch=sv[r.k].ch}})}catch(x){}
 const RV=k=>RULES.find(r=>r.k===k);
 const EV={daily:[
@@ -492,7 +532,7 @@ if(c.flags.some(f=>f[0]==="Repricing candidate"))out.push({id:"m-rp-"+n,sev:["Me
 const rk=RV("risk");if(rk.on)PORT.filter(p=>vis(p.d)&&p.now>rk.v).forEach(p=>out.push({id:"m-pt-"+p.d.id,sev:sevOf([p.d.id],p.now/rk.v),t:`${p.d.id} ${p.d.n}: early-warning risk ${(p.now*100).toFixed(0)}%`,w:`${p.la} is moving against plan; first flagged ${mlabels[p.flagAt]||"this month"}.`,on:[p.d.id],act:p.act,smp:true}));
 return out}
 const SEVR={Critical:0,High:1,Medium:2,Info:3};
-function alertsFor(per){let a=per==="daily"?marketAlerts("daily"):per==="weekly"?[...marketAlerts("weekly"),...marketAlerts("daily")]:per==="monthly"?countryAlerts():[];
+function alertsFor(per){let a=per==="daily"?[...marketAlerts("daily"),...cycleAlerts()]:per==="weekly"?[...marketAlerts("weekly"),...marketAlerts("daily"),...cycleAlerts()]:per==="monthly"?[...countryAlerts(),...cycleAlerts()]:[];
 if(per==="annual"){a=countryAlerts().filter(x=>x.sev[0]!=="Medium");a.push({id:"y-val",sev:["Info","i"],t:"Annual model validation due",w:"Independent review of the country, deal and early-warning models against this year's outcomes.",on:[],act:"Commission the independent model review before the year-end committee."})}
 return a.sort((x,y)=>SEVR[x.sev[0]]-SEVR[y.sev[0]])}
 function allOpen(){const seen={};return["daily","weekly","monthly"].flatMap(alertsFor).filter(a=>{if(seen[a.id]||ACK[a.id])return false;seen[a.id]=1;return a.sev[0]==="Critical"||a.sev[0]==="High"})}
@@ -520,9 +560,104 @@ function saveRules(){try{localStorage.setItem("vbc-rules",JSON.stringify(Object.
 document.querySelectorAll("[data-per]").forEach(b=>b.addEventListener("click",()=>{PER=b.dataset.per;document.querySelectorAll("[data-per]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));digest()}));
 document.addEventListener("click",e=>{const k=e.target.closest("[data-ack]");if(k){const id=k.dataset.ack;ACK[id]=!ACK[id];if(!ACK[id])delete ACK[id];try{localStorage.setItem("vbc-ack",JSON.stringify(ACK))}catch(x){}digest()}if(e.target.id==="stripx"){try{sessionStorage.setItem("vbc-strip","1")}catch(x){}$("#strip").hidden=true}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ron){RV(t.dataset.ron).on=t.checked;saveRules();digest()}if(t.dataset.rch){RV(t.dataset.rch).ch=t.value;saveRules()}if(t.dataset.rv){const v=parseFloat(t.value);if(!isNaN(v)&&v>0){RV(t.dataset.rv).v=v;saveRules();digest()}}});
+// ---------- sovereign cycle, analogues, episodes and back-test
+const CSTG=["","Normal","Stress","Break","Restructuring","Recovery","Normalisation"];
+const STC=["","#2E7D5B","#C9A44C","#B3261E","#7A4E9E","#1F6FB2","#0B1F3F"];
+const STACT={1:["Enter: price on fundamentals","Enter: price on fundamentals"],2:["Stage: short tenor, hard currency, security","Wait or stage: FX risk not yet priced"],3:["Wait: no new money until a path is agreed","Wait: the FX reset is still coming"],4:["Enter selectively: new instruments, secured lending","Stage: enter after the FX reset, in tranches"],5:["Enter: spreads still price the old risk","Enter: currency reset, valuations low"],6:["Hold or exit: spreads have tightened","Enter or hold; exit early-cycle positions"]};
+const EXP=e=>{e=(e||"").toLowerCase();if(/oil|gas|lng/.test(e))return"oil";if(/gold|copper|cobalt|pgm|uranium|bauxite|iron|diamond|nickel|phosph|coal/.test(e))return"metals";if(/cocoa|coffee|cotton|tobacco|vanilla/.test(e))return"agri";return"diversified"};
+const CFA=["Benin","Burkina Faso","Cameroon","Chad","Rep. Congo","Cote d'Ivoire","Gabon","Mali","Niger","Senegal","Togo"];
+// verified status, December 2026 (public sources; see Sources column)
+const CYV={
+"Ethiopia":{st:4,rg:"managed",pp:1,imf:"programme",d:"Eurobond deal agreed 29 Jun 2026 (12% haircut, US$880m of new bonds); official creditors confirmed comparability 20 Aug 2026; birr about 161 per US$ (Sep 2026) after the July 2024 float.",s:"Ministry of Finance Ethiopia; Debt Justice; Rio Times",sig:{stab:.8,rwo:.65}},
+"Ghana":{st:5,rg:"float",pp:0,imf:"programme",d:"Out of default since Oct 2024; repaid a US$700m Eurobond early in Jul 2026; Moody's upgraded to B3 on 9 Oct 2026; inflation 3.4% in Apr 2026.",s:"Moody's via AllAfrica; ONE; Model Diplomat",sig:{rwo:.8,spr:.7}},
+"Zambia":{st:5,rg:"float",pp:0,imf:"programme",d:"Eurobond exchange completed Jun 2024 under the G20 Common Framework; upgraded by Moody's and S&P in 2025.",s:"CGD; APRM/UNDP ratings report",sig:{rwo:.7,spr:.6}},
+"Egypt":{st:5,rg:"float",pp:0,imf:"programme",d:"Pound floated 6 Mar 2024 (30.85 to about 49.5); IMF programme ends Dec 2026; record net reserves US$57.2bn (Aug 2026); pound about 52.3 (Oct 2026).",s:"Reuters; IMF; Rio Times",sig:{rwo:.7,exw:.5}},
+"Nigeria":{st:6,rg:"float",pp:0,imf:"none",d:"S&P upgraded to B (15 May 2026), first upgrade since 2012; Fitch outlook positive (Oct 2026); reserves US$54.9bn (25 Sep 2026); naira about 1,360 after 1,600 at the trough.",s:"S&P via AllAfrica; Fitch via Arise",sig:{exw:.6,spr:.6}},
+"Kenya":{st:2,rg:"float",pp:0,imf:"talks",d:"No IMF programme since Apr 2025; four Eurobond buybacks funded by new Eurobonds; shilling steady near 129.5 (Sep 2026); fiscal pressure, not FX, is the stress.",s:"Standard; Controller of Budget; Rio Times",sig:{pre:.35}},
+"Malawi":{st:3,rg:"managed",pp:1,imf:"talks",d:"No IMF programme since May 2025; parallel premium about 140% (World Bank, Feb 2026); plan to reprofile about 80% of domestic debt (Dec 2026); government says devaluation is not under discussion.",s:"IMF; World Bank Malawi Economic Monitor; Reuters via TimesLIVE",sig:{pre:.9}},
+"Senegal":{st:4,rg:"union",pp:0,imf:"talks",d:"IMF staff-level agreement on a US$2.2bn programme (1 Sep 2026) that includes 'debt treatment'; board approval pending; government prefers reprofiling to restructuring.",s:"IMF; RFI via AllAfrica; AFP",sig:{stab:.55,pre:.5}},
+"Mozambique":{st:3,rg:"managed",pp:0,imf:"talks",d:"Fitch CC (Apr 2026): Eurobond restructuring probable; S&P CCC, negative; dollar bonds at three-year lows; debt above 90% of GDP.",s:"Fitch via BusinessDay; S&P via Club of Mozambique; Bloomberg",sig:{pre:.85}},
+"Gabon":{st:2,rg:"union",pp:0,imf:"talks",d:"Fitch CCC-, Moody's Caa2 negative; 2033 Eurobond yield hit a record 13.1% (Oct 2026); debt projected at 94% of GDP in 2027; IMF programme not yet approved.",s:"Ecofin; Financial Afrik; IMF via AllAfrica",sig:{pre:.75}},
+"Rep. Congo":{st:2,rg:"union",pp:0,imf:"talks",d:"IMF classed debt as in distress (Feb 2026); US$850m 2036 bond at 9.5% (May 2026) refinanced near-term debt; Moody's outlook positive; new IMF programme requested.",s:"IMF; Moody's via AllAfrica; Rio Times",sig:{pre:.45}},
+"Zimbabwe":{st:2,rg:"managed",pp:1,imf:"smp",d:"IMF staff-monitored programme approved Apr 2026, first review completed Jul 2026; ZiG currency since Apr 2024; official and parallel rates still apart.",s:"IMF",sig:{stab:.55}}};
+// historical analogue set
+const EPA=[
+{id:"EG16",n:"Egypt 2016 float",st:3,rg:"managed",pp:1,imf:"talks",x:"diversified",y:2016},
+{id:"EG24",n:"Egypt 2024 float",st:3,rg:"managed",pp:1,imf:"talks",x:"diversified",y:2024},
+{id:"ET24",n:"Ethiopia 2024 float",st:3,rg:"managed",pp:1,imf:"talks",x:"agri",y:2024},
+{id:"NG23",n:"Nigeria 2023 unification",st:3,rg:"managed",pp:1,imf:"none",x:"oil",y:2023},
+{id:"AO18",n:"Angola 2018 de-peg",st:3,rg:"peg",pp:1,imf:"talks",x:"oil",y:2018},
+{id:"MW23",n:"Malawi 2023 devaluation",st:3,rg:"managed",pp:1,imf:"talks",x:"agri",y:2023},
+{id:"KE24",n:"Kenya 2023–24 Eurobond wall",st:2,rg:"float",pp:0,imf:"programme",x:"agri",y:2024},
+{id:"GH22",n:"Ghana 2022 default",st:3,rg:"float",pp:0,imf:"talks",x:"metals",y:2022},
+{id:"ZM20",n:"Zambia 2020 default",st:3,rg:"float",pp:0,imf:"none",x:"metals",y:2020},
+{id:"ZM24",n:"Zambia 2024 exchange",st:4,rg:"float",pp:0,imf:"programme",x:"metals",y:2024},
+{id:"GH24",n:"Ghana 2024 exchange",st:4,rg:"float",pp:0,imf:"programme",x:"metals",y:2024},
+{id:"MZ16",n:"Mozambique 2016 hidden debt",st:3,rg:"managed",pp:0,imf:"talks",x:"metals",y:2016},
+{id:"S07",n:"Thailand 1997 peg break",st:3,rg:"peg",pp:0,imf:"none",x:"diversified",y:1997},
+{id:"S02",n:"UK 1992 ERM exit",st:3,rg:"peg",pp:0,imf:"none",x:"diversified",y:1992},
+{id:"L03",n:"Russia 1998 default",st:3,rg:"managed",pp:0,imf:"programme",x:"oil",y:1998},
+{id:"D05",n:"Greece 2012 post-restructuring",st:5,rg:"union",pp:0,imf:"programme",x:"diversified",y:2012},
+{id:"M01",n:"El Salvador 2022–23 repricing",st:5,rg:"peg",pp:0,imf:"talks",x:"diversified",y:2023},
+{id:"M02",n:"Argentina 2024 stabilisation",st:5,rg:"managed",pp:1,imf:"programme",x:"agri",y:2024},
+{id:"EG17",n:"Egypt 2017 post-float recovery",st:5,rg:"float",pp:0,imf:"programme",x:"diversified",y:2017},
+{id:"NG25",n:"Nigeria 2025 re-rating",st:6,rg:"float",pp:0,imf:"none",x:"oil",y:2025}];
+const CY=C.map(c=>{const v=CYV[c.c];const x=EXP(c.exp);const rg=v?v.rg:(CFA.includes(c.c)?"union":"float");
+let st,ver=!!v;if(v)st=v.st;else if(c.crisis)st=5;else{st=(c.ds25!=null&&c.ds25>=30)||(c.fis26!=null&&c.fis26<-5&&c.cpi26!=null&&c.cpi26>10)?2:1}
+return{c:c.c,st,ver,rg,pp:v?v.pp:0,imf:v?v.imf:"unknown",x,d:v?v.d:c.crisis?`Model only: past debt crisis in the data, now treated as recovery. Debt service ${f1(c.ds25)}% of revenue (2025). Not yet checked against news.`:`Model only: external debt service ${f1(c.ds25)}% of revenue (2025), fiscal balance ${f1(c.fis26)}% of GDP, inflation ${f1(c.cpi26)}% (2026). Not yet checked against news.`,s:v?v.s:"IMF WEO; World Bank and IMF via Debt Justice",sig:v?v.sig:{}}});
+const W8={st:3,rg:2,pp:2,imf:1.5,x:1};
+function analogues(k){return EPA.filter(e=>!(e.n.startsWith(k.c)&&e.y>=2025)).map(e=>{let s=0,t=0;for(const f in W8){if(f==="imf"&&k.imf==="unknown")continue;t+=W8[f];if(f==="st")s+=W8.st*Math.max(0,1-Math.abs(e.st-k.st)/2);else if(e[f]===k[f])s+=W8[f]}return{e,m:s/t}}).sort((a,b)=>b.m-a.m).slice(0,3)}
+let CYF="all";
+function cycle(){
+$("#cyleg").innerHTML=[1,2,3,4,5,6].map(i=>`<tr><td><span class="stg" style="background:${STC[i]}">${i}</span> <b>${CSTG[i]}</b></td><td>${esc(STACT[i][0])}</td><td>${esc(STACT[i][1])}</td></tr>`).join("");
+$("#cymap").innerHTML=[1,2,3,4,5,6].map(i=>{const cs=CY.filter(k=>k.st===i);return`<div class="cycol" style="border-top-color:${STC[i]}"><b>${i} · ${CSTG[i]}</b><span class="note">${cs.length} countr${cs.length===1?"y":"ies"}</span><div>${cs.map(k=>`<a href="#cycle" data-cy="${esc(k.c)}" class="chip ${k.ver?"v":""}" title="${k.ver?"Checked against December 2026 news":"Model only"}">${esc(k.c)}</a>`).join("")}</div></div>`}).join("");
+const rows=CY.filter(k=>CYF==="all"||(CYF==="ver"?k.ver:k.st===+CYF)).sort((a,b)=>(b.ver-a.ver)||(b.st-a.st)||a.c.localeCompare(b.c));
+$("#cytab tbody").innerHTML=rows.map(k=>{const a=analogues(k);const own=D.filter(d=>d.c===k.c&&vis(d)).map(d=>d.id);return`<tr id="cy-${esc(k.c.replace(/\W/g,""))}"><td data-l="Country"><b>${esc(k.c)}</b>${own.length?`<div class="note">${esc(own.join(", "))}</div>`:""}</td><td data-l="Stage"><span class="stg" style="background:${STC[k.st]}">${k.st}</span> ${CSTG[k.st]}<div class="note">${k.ver?"checked Dec 2026":"model only"}</div></td><td data-l="Evidence">${esc(k.d)}<div class="note">Source: ${esc(k.s)}</div></td><td data-l="Credit">${esc(STACT[k.st][0])}</td><td data-l="Equity">${esc(STACT[k.st][1])}</td><td data-l="Closest past cases">${a.map(x=>`${esc(x.e.n)} <span class="note">${Math.round(x.m*100)}%</span>`).join("<br>")}</td></tr>`}).join("");
+$("#cycnt").textContent=`${CY.filter(k=>k.ver).length} countries checked against December 2026 news; ${CY.filter(k=>!k.ver).length} staged by the model only`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cyf]");if(b){CYF=b.dataset.cyf;document.querySelectorAll("[data-cyf]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));cycle()}const ch=e.target.closest("[data-cy]");if(ch){e.preventDefault();CYF="all";document.querySelectorAll("[data-cyf]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cyf==="all"?"true":"false"));cycle();const r=document.getElementById("cy-"+ch.dataset.cy.replace(/\W/g,""));if(r){r.scrollIntoView({block:"center"});r.classList.add("hl");setTimeout(()=>r.classList.remove("hl"),1600)}}});
+// back-test: FX entry timing (official rates, public sources)
+const BT=[
+{n:"Angola, Jan 2018",pre:166,post:187.95,pl:"166 (peg since Apr 2016)",ql:"187.95 one week later",sig:"Peg at 166 while the street rate was 400–430; reserves had halved since 2014.",s:"Bloomberg; Financial Mail"},
+{n:"Egypt, Nov 2016",pre:8.88,post:13,pl:"8.88 (peg)",ql:"13 central bank guidance on float day",sig:"Black-market rate reached 18; IMF loan talks under way.",s:"Reuters via Arab News; EBRD"},
+{n:"Ghana, 2022",pre:1,post:1/0.625,pl:"cedi at start of 2022",ql:"−37.5% by 30 Sep 2022",sig:"Market access lost; Eurobond prices fell; IMF talks from Jul 2022.",s:"Bank of Ghana via JoyNews",pct:37.5},
+{n:"Ethiopia, Jul 2024",pre:57.48,post:74.73,pl:"57.48",ql:"74.73 on float day",sig:"Parallel rate about 113; two weeks of import cover; IMF deal pending.",s:"Reuters via The EastAfrican; The Reporter"},
+{n:"Ethiopia, to Sep 2026",pre:57.48,post:161.05,pl:"57.48",ql:"161.05 on 3 Sep 2026",sig:"Same signal; shows the full move after the float.",s:"Rio Times"},
+{n:"Egypt, Mar 2024",pre:30.85,post:49.4,pl:"30.85 (defended for a year)",ql:"49.4 close on float day",sig:"Defended rate far from the parallel market; IMF deal expanded the same day.",s:"Reuters; CNBC"},
+{n:"Kenya, 2023–Jan 2024",pre:120,post:160.23,pl:"about 120 (Jan 2023 average)",ql:"160.23 on 15 Jan 2024",sig:"US$2bn Eurobond due Jun 2024; reserves thin.",s:"Citizen Digital; Nation"},
+{n:"Nigeria, 2023 to trough",pre:460,post:1600,pl:"about 460",ql:"about 1,600 at the trough",sig:"Multiple exchange rates; FX backlog.",s:"S&P via AllAfrica"}];
+BT.forEach(b=>{b.kept=b.pct!=null?100-b.pct:100*b.pre/b.post;b.loss=100-b.kept});
+const RC=[
+{n:"Zambia 2024 Eurobond",a:"about 42 cents after the Nov 2020 default",b:"above 75 cents after the Aug 2021 election",m:"+79%",sig:"Election and IMF engagement: recovery window opens.",s:"Bloomberg; abrdn"},
+{n:"Zambia 2027 Eurobond",a:"68.58 (Jan 2024, deal with China and India)",b:"74.58 (25 Mar 2024, bondholder deal)",m:"+9%",sig:"Agreement in principle: stabilisation signal.",s:"Bloomberg"},
+{n:"Greece 2012 bonds (register D05)",a:"17 euro cents",b:"just under 34 cents at the Dec 2012 tender",m:"about +100%",sig:"Post-restructuring buyback: recovery window.",s:"Sovereign Trades Register"},
+{n:"El Salvador 2025 bond (register M01)",a:"27 cents (Jul 2022)",b:"89 cents (Jul 2023)",m:"+230% (price only)",sig:"Distressed but still paying: spreads priced old risk.",s:"Sovereign Trades Register"},
+{n:"Ghana old Eurobonds",a:"about 49 cents (Apr 2024)",b:"new 2029 bond 87.8 cents after the Oct 2024 exchange",m:"not comparable: 37% haircut",sig:"Value is in the exchange package; needs Bloomberg prices.",s:"IC Securities; Bloomberg"}];
+let EPF="all";
+const REG=[["S01","Soros / Quantum","US, Japan, Germany",1985,"Currency regime change","fx","about US$150m reported currency profit","Reported trade P&L"],["H01","Tudor Futures","US Treasuries and equities",1987,"Crash positioning","macro","about 200% whole-fund return","Whole-fund return"],["D08","Kenneth Dart","Brazil","1991–96","Distressed debt and holdout","hold","US$375m cost; about US$980m value reported","Cost and value, not realised profit"],["S02","Soros / Quantum","UK",1992,"Peg break (sterling)","fx","about US$1bn profit; about US$10bn notional","Reported trade P&L; notional is not capital"],["S03","Soros pools","UK, Italy, Europe",1992,"Currency and cross-asset repricing","fx","about US$1.5bn (includes S02)","Do not add to S02"],["S04","Soros / Quantum","Sweden",1992,"Peg break (krona)","fx","about US$1bn recalled","Recollection, not audited"],["S05","Caxton","ERM currencies",1992,"Peg break","fx","about US$300m","Reported book P&L"],["S06","Tudor","ERM currencies",1992,"Peg break","fx","about US$250m","Reported book P&L"],["H02","Moore Capital","Global government bonds",1993,"Long global bonds","macro","53% whole-fund return","Whole-fund return"],["L01","LTCM","G7 bonds",'1994–97',"Leveraged relative value","lev","annual returns 20%–43%","Whole-fund; ended in L02"],["D09","Elliott","Panama",1996,"Distressed debt and litigation","hold","US$17.5m cost; US$57m award","Award is not profit"],["D01","Elliott","Peru","1996–2000","Distressed debt and enforcement","hold","US$11.4m cost; US$58.4m settlement","Settlement cash; no IRR without dated flows"],["S07","Soros / Quantum","Thailand",1997,"Peg break (baht)","fx","about US$750m estimated","Estimate, not audited"],["L02","LTCM","Global bond relative value",1998,"Leveraged convergence unwind","lev","−44% in August 1998 alone","Loss; rescued by 14 institutions"],["L03","Soros funds","Russia",1998,"Country-risk exposure","em","up to about US$2bn loss","Reported loss"],["D07","Donegal International","Zambia","1999–2007","Trade claim and litigation","hold","US$3.2m cost; US$15.4m award","Award is not profit"],["D02","Elliott / NML","Argentina","2001–16","Distressed debt and enforcement","hold","US$177m estimated cost; US$2.43bn paid","Estimated basis; included in D03"],["D03","Four holdout groups","Argentina","2001–16","Distressed debt and enforcement","hold","US$4.65bn aggregate settlement","Includes D02; settlement is not profit"],["D04","Dart / EM Ltd","Argentina","2001–16","Distressed debt and enforcement","hold","US$849m settlement","Settlement is not profit"],["D10","Litigating creditors","Rep. Congo",2008,"Distressed debt settlement","hold","about US$939m aggregate settlement","Aggregate, not a fund's P&L"],["F01","Brevan Howard","Developed-market rates",2008,"Crisis rates trading","macro","20.3% feeder return","Whole-fund"],["D05","Third Point","Greece",2012,"Post-restructuring recovery","rec","about US$500m; bonds 17 to 34 cents","Reported trade profit"],["D06","Dart Management","Greece",2012,"Foreign-law holdout","hold","€435m issue repaid","Whole-issue repayment"],["S08","Soros","Japan","2012–13","Policy regime change (yen)","fx","nearly US$1bn paper profit","Unrealised at the time"],["F09","BH Macro","Global rates",2020,"Pandemic dislocation","macro","28.9% feeder return","Whole-fund"],["R01","Pershing Square","US rates","2020–22","Payer swaptions","lev","US$384m premium; US$2.73bn proceeds","Options; not whole-fund"],["F02","Brevan Howard","US and European rates",2022,"Inflation repricing","macro","21.2% feeder return","Whole-fund"],["F03","Haidar Jupiter","Global rates",2022,"Leveraged rising-rate positioning","lev","193% reported","Very high gross leverage; see F08"],["F04","BlueCrest","Global bonds, commodities",2022,"Leveraged macro","lev","153% on own capital","Private capital"],["F05","Odey European","UK gilts",2022,"Short long-dated gilts","macro","151% fund return","Whole-fund"],["F06","Rokos","Global rates and FX",2022,"Directional macro","macro","51% fund return","Whole-fund"],["F07","Caxton","Global macro",2022,"Global macro","macro","16.7% fund return","Whole-fund"],["M01","Converium (holder)","El Salvador","2022–23","Distressed but performing debt","rec","bond 27 to 89 cents","Price only; not fund performance"],["M03","Industry","US Treasuries","2022–25","Cash-futures basis trade","lev","about US$830bn estimated exposure","Exposure, not value created"],["F08","Haidar Jupiter","Global macro",2023,"Leveraged macro reversal","lev","−43.4% fund loss","Follows F03"],["R02","Pershing Square","US long rates",2023,"Rate options","lev","about US$200m","Reported trade profit"],["M02","Discovery Capital","Argentina",2024,"Stabilisation and repricing","rec","52% fund return","Whole-fund; sovereign part not separated"]];
+const AFR=[["EG16","Egypt","Egypt",2016,"Peg break and float","fx","pound 8.88 to 13 guidance, then about 18","Official rates"],["AO18","Angola","Angola",2018,"De-peg in stages","fx","166 to 187.95 in a week; IMF programme Dec 2018","Official rates"],["ZM20","Zambia","Zambia","2020–24","Default, restructuring, recovery","rec","2024 bond about 42 to above 75 cents","Market prices"],["GH22","Ghana","Ghana","2022–24","Default and exchange","rec","cedi −37.5% to Sep 2022; 37% bond haircut Oct 2024","Official data"],["NG23","Nigeria","Nigeria","2023–26","FX unification and re-rating","fx","naira 460 to 1,600, then about 1,360; S&P B in 2026","Official rates"],["MW23","Malawi","Malawi",2023,"44% devaluation","fx","official rate cut 44% (Nov 2023)","Central bank"],["KE24","Kenya","Kenya","2023–24","Eurobond wall, then recovery","fx","shilling 120 to 160, back to about 129","Central bank"],["ET24","Ethiopia","Ethiopia","2024–26","Float and restructuring","rec","birr 57.5 to 161; Eurobond deal 12% haircut","Official rates; Ministry of Finance"],["EG24","Egypt","Egypt",2024,"Float with IMF top-up","fx","pound 30.85 to 49.4","Official rates"]];
+const EPT={fx:"Peg breaks and FX",rec:"Restructuring and recovery",macro:"Rates and macro",lev:"Leverage and options",em:"Country-risk loss",hold:"Holdouts and litigation"};
+const USE={fx:"Pre-break warning and entry timing for equity",rec:"Recovery-window and repricing alerts for credit",macro:"Context only",lev:"Global funding-stress alert; fund-level hedges only",em:"Pre-break warning; country limits",hold:"Not used: we do not litigate against sovereigns"};
+function episodes(){
+const mx=Math.max(...BT.map(b=>b.loss));
+$("#btbars").innerHTML=BT.map(b=>`<div class="btr"><span>${esc(b.n)}</span><div class="btb"><i style="width:${(b.loss/mx*100).toFixed(1)}%"></i></div><b>${b.loss.toFixed(0)}%</b></div>`).join("");
+$("#bttab tbody").innerHTML=BT.map(b=>`<tr><td data-l="Episode"><b>${esc(b.n)}</b></td><td data-l="Signal before the break">${esc(b.sig)}</td><td data-l="Rate before">${esc(b.pl)}</td><td data-l="Rate after">${esc(b.ql)}</td><td data-l="US$ value kept">${b.kept.toFixed(0)} of 100</td><td data-l="Loss avoided by waiting">${b.loss.toFixed(0)}%</td><td data-l="Source" class="note">${esc(b.s)}</td></tr>`).join("");
+const ls=BT.filter(b=>b.n!=="Ethiopia, to Sep 2026").map(b=>b.loss).sort((a,b)=>a-b);const med=ls[Math.floor(ls.length/2)];
+$("#btk").innerHTML=[[BT.length-1,"African FX breaks tested"],[Math.round(ls[0])+"–"+Math.round(ls[ls.length-1])+"%","US$ loss avoided by waiting"],[Math.round(med)+"%","median loss avoided"],[(BT.length-1)+" of "+(BT.length-1),"breaks with a warning sign in public reporting first"]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
+$("#rctab tbody").innerHTML=RC.map(r=>`<tr><td data-l="Bond"><b>${esc(r.n)}</b></td><td data-l="Signal">${esc(r.sig)}</td><td data-l="Entry">${esc(r.a)}</td><td data-l="Later">${esc(r.b)}</td><td data-l="Price move">${esc(r.m)}</td><td data-l="Source" class="note">${esc(r.s)}</td></tr>`).join("");
+const all=[...AFR.map(r=>[...r,"Africa"]),...REG.map(r=>[...r,"Register"])].filter(r=>EPF==="all"||r[5]===EPF);
+$("#epcnt").textContent=all.length+" episodes";
+$("#eptab tbody").innerHTML=all.map(r=>`<tr><td data-l="Case"><b>${esc(r[0])}</b><div class="note">${esc(r[8])}</div></td><td data-l="Who">${esc(r[1])}</td><td data-l="Market">${esc(r[2])}</td><td data-l="Years">${esc(r[3])}</td><td data-l="Type">${esc(EPT[r[5]])}<div class="note">${esc(r[4])}</div></td><td data-l="As reported">${esc(r[6])}<div class="note">${esc(r[7])}</div></td><td data-l="How the engine uses it">${esc(USE[r[5]])}</td></tr>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-epf]");if(b){EPF=b.dataset.epf;document.querySelectorAll("[data-epf]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));episodes()}});
+// cycle alerts
+const CYR={pre:["Pre-break warning","Wait or hedge: no new local-currency equity; credit only short and secured."],stab:["Stabilisation signal","Prepare entry: update pricing and line up tranches."],rwo:["Recovery window open","Enter: credit now; equity in tranches."],spr:["Spreads still pricing old risk","Test tighter pricing or larger tickets; confirm with Bloomberg spreads."],exw:["Exit window open","Review exits for positions bought in the stress phase."]};
+function cycleAlerts(){const out=[];CY.forEach(k=>{for(const s in k.sig){const r=RV("cy_"+s);if(!r||!r.on||k.sig[s]<r.v)continue;const on=D.filter(d=>d.c===k.c&&vis(d)).map(d=>d.id);
+out.push({id:`cy-${s}-${k.c}`,sev:s==="pre"&&on.length?sevOf(on,k.sig[s]/r.v):on.length?["Medium","m"]:["Info","i"],t:`${k.c}: ${CYR[s][0].toLowerCase()} (${k.sig[s].toFixed(2)})`,w:`${CSTG[k.st]} stage. ${k.d}`,on,act:CYR[s][1],smp:s==="spr"||s==="exw"})}});
+const g=RV("cy_glob");if(g&&g.on&&.55>=g.v)out.push({id:"cy-glob",sev:["Medium","m"],t:"Global leverage and funding stress: watch (0.55)",w:"Hedge funds hold an estimated US$830bn of Treasuries in the cash-futures basis trade (Federal Reserve note, Jun 2026). An unwind, as in 1998, would hit frontier Eurobonds first.",on:[],act:"Check repo, swap-spread and volatility levels daily once Bloomberg is connected; no new Eurobond risk if it turns red.",smp:true});
+return out}
+
 // ---------- routing and events
-const VIEWS=["overview","digest","markets","originate","analyse","price","enter","monitor","exit","impact","method"];
-const RENDER={overview,digest,markets,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
+const VIEWS=["overview","digest","markets","cycle","episodes","originate","analyse","price","enter","monitor","exit","impact","method"];
+const RENDER={overview,digest,markets,cycle,episodes,originate,analyse,price,enter,monitor,exit:exitv,impact,method};
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h="overview";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));RENDER[h]();bell();window.scrollTo(0,0)}
 score();
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{STRAT=b.dataset.s;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));route()}));
